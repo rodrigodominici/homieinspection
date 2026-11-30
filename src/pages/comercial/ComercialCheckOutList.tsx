@@ -17,6 +17,8 @@ import { buildInspectionHaystack, matchesInspectionQuery } from '@/lib/inspectio
 import { InspectionStatusBadge } from '@/components/StatusBadge';
 import InspectionTypeChip from '@/components/inspector/InspectionTypeChip';
 import { cn } from '@/lib/utils';
+import { applyDateFilter, useDateFilter } from '@/shared/lib/date-range-filter';
+import { DateRangeFilter } from '@/shared/ui/DateRangeFilter';
 
 const VISIBLE_STATUSES = ['submitted', 'in_review', 'approved', 'published', 'accepted', 'sent'] as const;
 
@@ -34,13 +36,14 @@ const TYPE_OPTIONS = [
   { value: 'all', label: 'Todos los tipos' },
   { value: 'check_out', label: 'Check-out' },
   { value: 'captacion', label: 'Captación' },
+  { value: 'check_in', label: 'Check-in' },
 ];
 
 async function fetchComercialInspections(): Promise<Inspection[]> {
   const { data, error } = await supabase
     .from('inspections')
     .select(INSPECTION_LIST_COLUMNS)
-    .in('inspection_type', ['check_out', 'captacion'])
+    .in('inspection_type', ['check_out', 'captacion', 'check_in'])
     .in('status', VISIBLE_STATUSES as unknown as string[])
     .order('inspection_completed_at', { ascending: false, nullsFirst: false })
     .order('updated_at', { ascending: false });
@@ -104,6 +107,12 @@ export default function ComercialCheckOutList() {
   const [type, setType] = useState<string>('all');
   const [cs, setCsState] = useState<string>(() => sessionStorage.getItem('comercial.cs') ?? 'all');
   const setCs = (v: string) => { setCsState(v); sessionStorage.setItem('comercial.cs', v); };
+  const [pa, setPaState] = useState<string>(() => sessionStorage.getItem('comercial.pa') ?? 'all');
+  const setPa = (v: string) => { setPaState(v); sessionStorage.setItem('comercial.pa', v); };
+  const [dateFilter, setDateFilter] = useDateFilter('comercial-list');
+  const paOptions = useMemo(() => (profiles ?? [])
+    .filter((p) => p.role === 'property_advisor')
+    .sort((a, b) => (a.full_name ?? '').localeCompare(b.full_name ?? '')), [profiles]);
   const { matchesMarket } = useMarket();
   const { user } = useAuth();
   const csKey = (i: Inspection) => {
@@ -123,7 +132,8 @@ export default function ComercialCheckOutList() {
 
   const rows = useMemo(() => {
     const list = inspections ?? [];
-    return list.filter((i) => {
+    return applyDateFilter(list, dateFilter).filter((i) => {
+      if (pa !== 'all' && i.inspector_id !== pa) return false;
       if (!matchesMarket(i.market)) return false;
       if (status !== 'all' && i.status !== status) return false;
       if (type !== 'all' && i.inspection_type !== type) return false;
@@ -141,7 +151,7 @@ export default function ComercialCheckOutList() {
       }
       return true;
     });
-  }, [inspections, status, type, query, profileMap, matchesMarket, cs, user]);
+  }, [inspections, status, type, query, profileMap, matchesMarket, cs, user, pa, dateFilter]);
 
   return (
     <ComercialLayout>
@@ -150,7 +160,7 @@ export default function ComercialCheckOutList() {
           <div>
             <h1 className="text-h2">Inspecciones</h1>
             <p className="text-caption text-muted-foreground mt-1">
-              Consulta y descarga de check-outs y captaciones ejecutadas por el equipo de operaciones.
+              Consulta y descarga de check-ins, check-outs y captaciones ejecutadas por el equipo de operaciones.
             </p>
           </div>
         </div>
@@ -185,6 +195,16 @@ export default function ComercialCheckOutList() {
               <SelectItem value="none">Sin Customer Success</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={pa} onValueChange={setPa}>
+            <SelectTrigger className="w-full sm:w-[200px]" aria-label="Property Advisor"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los PA</SelectItem>
+              {paOptions.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.full_name || p.email}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DateRangeFilter value={dateFilter} onChange={setDateFilter} hideOrder />
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger className="w-full sm:w-[180px]"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -228,6 +248,7 @@ export default function ComercialCheckOutList() {
                     <th className="text-left py-3 px-4 font-medium text-muted-foreground">Inspección</th>
                     <th className="text-left py-3 px-4 font-medium text-muted-foreground">Ejecutivo</th>
                     <th className="text-left py-3 px-4 font-medium text-muted-foreground">Receptor</th>
+                    <th className="text-left py-3 px-4 font-medium text-muted-foreground">Customer Success</th>
                     <th aria-hidden />
                   </tr>
                 </thead>
@@ -267,6 +288,9 @@ export default function ComercialCheckOutList() {
                         </td>
                         <td className="py-3 px-4 text-caption">
                           {inspector?.full_name ?? <span className="text-muted-foreground">—</span>}
+                        </td>
+                        <td className="py-3 px-4 text-caption">
+                          {(i as Inspection & { customer_success_name?: string | null }).customer_success_name ?? <span className="text-muted-foreground">—</span>}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <Link

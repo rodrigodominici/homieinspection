@@ -493,6 +493,7 @@ export default function ComercialCheckOutDetail() {
             <MetaCell label="Inquilino" value={tenantName ?? '—'} />
             <MetaCell label="Ejecutivo" value={executive?.full_name ?? '—'} />
             <MetaCell label="Receptor" value={inspector?.full_name ?? '—'} />
+            <MetaCell label="Customer Success" value={(inspection as { customer_success_name?: string | null }).customer_success_name ?? '—'} />
             <MetaCell label="Inspección" value={formatDateTime(inspection.inspection_completed_at ?? inspection.completed_at)} />
             <MetaCell label="Enviada" value={formatDateTime(inspection.completed_at)} />
             <MetaCell label="Aprobada" value={formatDateTime(inspection.approved_at)} />

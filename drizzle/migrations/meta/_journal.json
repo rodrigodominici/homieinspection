@@ -309,6 +309,13 @@
       "when": 1795612363792,
       "tag": "0043_restrict_market_tax_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796054337664,
+      "tag": "0044_comercial_view_checkins",
+      "breakpoints": true
     }
   ]
 }
