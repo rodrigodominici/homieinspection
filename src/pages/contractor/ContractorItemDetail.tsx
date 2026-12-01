@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Camera, Loader2, Save } from 'lucide-react';
+import { Camera, Loader2, Save, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import ContractorLayout from './ContractorLayout';
 import SignedPhotoImg from '@/components/SignedPhotoImg';
@@ -13,10 +13,11 @@ import { uploadInspectionPhotos } from '@/shared/lib/inspection-photos';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   fetchWorkOrderDetail,
+  acceptWorkOrder,
   updateWorkOrderItem,
   type WorkOrderItemDetail,
 } from '@/modules/work-orders/api/work-orders.service';
-import { isWorkOrderEditable, type WorkOrderItemStatus } from '@/lib/work-order-status';
+import { isWorkOrderEditable, isWorkOrderPendingAcceptance, type WorkOrderItemStatus } from '@/lib/work-order-status';
 import { cn } from '@/lib/utils';
 
 const STATUS_OPTIONS: { value: WorkOrderItemStatus; label: string }[] = [
@@ -33,6 +34,7 @@ export default function ContractorItemDetail() {
   const [orderStatus, setOrderStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [accepting, setAccepting] = useState(false);
   const [uploadingStage, setUploadingStage] = useState<'before' | 'after' | null>(null);
 
   const [status, setStatus] = useState<WorkOrderItemStatus>('pending');
@@ -70,8 +72,23 @@ export default function ContractorItemDetail() {
   useEffect(() => { void load(); }, [load]);
 
   const editable = isWorkOrderEditable(orderStatus) && !item?.quotation_paused && !item?.is_archived;
+  const pendingAcceptance = isWorkOrderPendingAcceptance(orderStatus) && !!item && !item.is_archived;
   const before = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage === 'before'), [item]);
   const after = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage !== 'before'), [item]);
+
+  const handleAccept = async () => {
+    if (!id || accepting || !pendingAcceptance) return;
+    setAccepting(true);
+    try {
+      await acceptWorkOrder(id);
+      toast.success('Orden aceptada. Ya podés registrar las reparaciones.');
+      await load(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'No pudimos aceptar la orden');
+    } finally {
+      setAccepting(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!itemId) return;
@@ -227,6 +244,15 @@ export default function ContractorItemDetail() {
 
       <Card>
         <CardContent className="p-4 space-y-4">
+          {pendingAcceptance && (
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Aceptá la orden para subir fotos</p>
+              <Button className="w-full min-h-11" onClick={handleAccept} disabled={accepting}>
+                {accepting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <ThumbsUp className="h-4 w-4 mr-2" />}
+                Aceptar orden
+              </Button>
+            </div>
+          )}
           {renderGallery(before, 'before')}
           {renderGallery(after, 'after')}
         </CardContent>

@@ -252,7 +252,7 @@ export default function ContractorWorkOrderDetail() {
             <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{area}</p>
           ) : null;
           const card = (
-            <Card className={pendingAcceptance ? 'opacity-70' : 'active:scale-[0.99] transition-transform'}>
+            <Card className="active:scale-[0.99] transition-transform">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium leading-snug">{item.repair?.title_snapshot ?? 'Reparación'}</p>
@@ -266,13 +266,11 @@ export default function ContractorWorkOrderDetail() {
                     </span>
                   </div>
                 </div>
-                {!pendingAcceptance && <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />}
+                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
               </CardContent>
             </Card>
           );
-          return pendingAcceptance ? (
-            <div key={item.id}>{header}{card}</div>
-          ) : (
+          return (
             <div key={item.id}>{header}<Link to={`/contratista/orden/${id}/reparacion/${item.id}`}>{card}</Link></div>
           );
         })}
