@@ -259,6 +259,8 @@ export function PublishView(props: PublishViewProps) {
         ownerFeedbackStatus={inspection.owner_feedback_status ?? null}
         quienRepara={(inspection as any).quien_repara ?? null}
         inspectionType={inspection.inspection_type}
+        market={inspection.market}
+        workStatus={inspection.work_status ?? null}
         onFinalized={onRefresh}
       />
 

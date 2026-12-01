@@ -316,6 +316,13 @@
       "when": 1796054337664,
       "tag": "0044_comercial_view_checkins",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796086900566,
+      "tag": "0045_executive_force_finalize_mx",
+      "breakpoints": true
     }
   ]
 }

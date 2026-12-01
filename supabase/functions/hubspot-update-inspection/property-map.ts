@@ -19,6 +19,9 @@ export function resolveHubSpotProperty(action: HubSpotAction, inspectionType: st
     if (action === 'key_collection_date') return 'fecha_de_devolucion_de_llaves';
     if (action === 'checkout_received') return 'fecha_de_recepcion_del_checkout_cl';
   }
+  if (action === 'checkout_received' && inspectionType === 'captacion' && market === 'MX') {
+    return 'fecha_de_recepcion_de_form';
+  }
   if (action === 'key_collection_date' && inspectionType === 'captacion') {
     if (market === 'CL') return 'fecha_recoleccion_llaves';
     if (market === 'MX') return 'fecha_de_visita_tecnica';

@@ -280,7 +280,7 @@ export default function AdminIntegrationHubSpot() {
                   <tr>
                     <td className="px-3 py-2"><code>captacion</code></td>
                     <td className="px-3 py-2">Receptor envía inspección</td>
-                    <td className="px-3 py-2"><code>fecha_de_recepcion_del_checkout</code></td>
+                    <td className="px-3 py-2"><code>fecha_de_recepcion_del_checkout</code> (CL) · <code>fecha_de_recepcion_de_form</code> (MX)</td>
                     <td className="px-3 py-2">Deal — Publicaciones CL (<code>648473866</code>)</td>
                     <td className="px-3 py-2"><span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-medium">Activo</span></td>
                   </tr>

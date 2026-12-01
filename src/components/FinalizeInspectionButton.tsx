@@ -6,7 +6,7 @@
  * inline when missing). Backed by the `finalize_inspection` RPC, which
  * validates the role and writes to `inspection_audit_log`.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +31,8 @@ interface Props {
   /** Tipo de inspección — `check_in` no exige definir quién repara. */
   inspectionType?: string | null;
   onFinalized?: () => void;
+  market?: string | null;
+  workStatus?: string | null;
   variant?: 'default' | 'outline';
   size?: 'default' | 'sm' | 'lg';
 }
@@ -40,7 +42,7 @@ const CHECKIN_FINALIZABLE = new Set(['submitted', 'in_review', 'approved', 'acce
 
 export function FinalizeInspectionButton({
   inspectionId, status, ownerFeedbackStatus, quienRepara, inspectionType,
-  onFinalized, variant = 'default', size = 'default',
+  onFinalized, market, workStatus, variant = 'default', size = 'default',
 }: Props) {
   const needsQuienRepara = inspectionType !== 'check_in';
   const [open, setOpen] = useState(false);
@@ -49,6 +51,13 @@ export function FinalizeInspectionButton({
   const [submitting, setSubmitting] = useState(false);
   const { role } = useAuth();
   const [forceMode, setForceMode] = useState(false);
+  const isMx = String(market ?? '').toUpperCase().startsWith('MX');
+  const isMxCaptacion = isMx && inspectionType === 'captacion';
+  const canForce = isMx && (role === 'admin' || role === 'executive');
+  const workOpen = needsQuienRepara && flag === 'homie' && !!workStatus && workStatus !== 'done'
+    && !(isMxCaptacion && workStatus === 'not_applicable');
+  // Cierre forzado MX: se muestra desde el inicio para escribir la nota y cerrar en un paso.
+  useEffect(() => { setForceMode(canForce && workOpen); }, [canForce, workOpen, open]);
 
   // Check-in: se finaliza directo tras la inspección, sin revisión ni cotización.
   const finalizable = !!status && (
@@ -101,9 +110,9 @@ export function FinalizeInspectionButton({
       onFinalized?.();
     } catch (e: any) {
       const msg = String(e?.message ?? '');
-      if (msg.includes('work_not_done') && role === 'admin' && !forceMode) {
+      if (msg.includes('work_not_done') && canForce && !forceMode) {
         setForceMode(true);
-        toast({ variant: 'destructive', title: 'Orden de trabajo abierta', description: 'Si es México, podés forzar el cierre escribiendo el motivo en la nota y confirmando de nuevo.' });
+        toast({ variant: 'destructive', title: 'Orden de trabajo abierta', description: 'Escribí el motivo del cierre forzado y confirmá.' });
         return;
       }
       toast({
