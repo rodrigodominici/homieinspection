@@ -407,12 +407,12 @@ Deno.serve(async (req: Request) => {
 });
 
 
-/** Resolves HI receptor/executive emails to HubSpot owner IDs (Chile check-out only). */
+/** Resolves HI receptor/executive emails to HubSpot owner IDs (Chile check-outs and captaciones). */
 async function loadAssigneeProperties(
   admin: any,
   inspection: { inspection_type: string; market: string; inspector_id: string | null; executive_id: string | null },
 ): Promise<Record<string, string>> {
-  if (inspection.inspection_type !== 'check_out' || inspection.market !== 'CL') return {};
+  if (Object.keys(resolveAssigneeProperties(inspection.inspection_type, inspection.market, { receptor: 'x', executive: 'x' })).length === 0) return {};
   const ids = [inspection.inspector_id, inspection.executive_id].filter(Boolean) as string[];
   if (ids.length === 0) return {};
   const { data: profiles } = await admin.from('profiles').select('id,email').in('id', ids);

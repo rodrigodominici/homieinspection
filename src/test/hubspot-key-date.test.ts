@@ -27,8 +27,8 @@ describe('assignees to HubSpot', () => {
     expect(resolveAssigneeProperties('check_out', 'CL', { receptor: '1', executive: '2' }))
       .toEqual({ receptor: '1', ejecutivo_de_operaciones: '2' });
   });
-  it('does not send for captación or Mexico', () => {
-    expect(resolveAssigneeProperties('captacion', 'CL', { receptor: '1', executive: '2' })).toEqual({});
+  it('Chile captación uses deal owner fields; Mexico sends nothing', () => {
+    expect(resolveAssigneeProperties('captacion', 'CL', { receptor: '1', executive: '2' })).toEqual({ receptor_operaciones: '1', ejecutivo_de_operacion: '2' });
     expect(resolveAssigneeProperties('check_out', 'MX', { receptor: '1', executive: '2' })).toEqual({});
   });
 });

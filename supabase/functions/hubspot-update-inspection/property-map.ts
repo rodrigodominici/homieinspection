@@ -37,9 +37,16 @@ export function resolveAssigneeProperties(
   market: string,
   owners: { receptor?: string | null; executive?: string | null },
 ): Record<string, string> {
-  if (inspectionType !== 'check_out' || market !== 'CL') return {};
+  if (market !== 'CL') return {};
+  // Captaciones CL live on Publicaciones deals, whose owner fields differ from lease contracts.
+  const fields = inspectionType === 'captacion'
+    ? { receptor: 'receptor_operaciones', executive: 'ejecutivo_de_operacion' }
+    : inspectionType === 'check_out'
+      ? { receptor: 'receptor', executive: 'ejecutivo_de_operaciones' }
+      : null;
+  if (!fields) return {};
   const out: Record<string, string> = {};
-  if (owners.receptor) out.receptor = owners.receptor;
-  if (owners.executive) out.ejecutivo_de_operaciones = owners.executive;
+  if (owners.receptor) out[fields.receptor] = owners.receptor;
+  if (owners.executive) out[fields.executive] = owners.executive;
   return out;
 }
