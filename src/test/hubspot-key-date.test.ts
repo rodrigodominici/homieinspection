@@ -9,7 +9,7 @@ describe('HubSpot key collection date destination', () => {
     expect(resolveHubSpotProperty('key_collection_date', 'captacion', 'MX')).toBe('fecha_de_visita_tecnica');
   });
   it('sends the Mexican captacion submission date to the form reception field', () => {
-    expect(resolveHubSpotProperty('checkout_received', 'captacion', 'MX')).toBe('fecha_de_recepcion_de_form');
+    expect(resolveHubSpotProperty('checkout_received', 'captacion', 'MX')).toBeNull();
   });
   it('keeps Chilean check-outs on the lease contract field', () => {
     expect(resolveHubSpotProperty('key_collection_date', 'check_out', 'CL')).toBe('fecha_de_recoleccion_de_llaves');

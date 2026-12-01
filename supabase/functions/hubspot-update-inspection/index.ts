@@ -340,7 +340,7 @@ Deno.serve(async (req: Request) => {
     return logAndRespond(200, { ok: true, skipped: true, reason: 'property_not_defined' }, {
       status: 'skipped', action, inspection_id: inspectionId, external_reference_id: ref.id,
       triggered_by: triggeredBy, event_time: eventTimeIso,
-      error_message: `property_not_defined:${inspection.inspection_type}:${inspection.market}`,
+      error_message: `sin campo definido para ${inspection.market} (${inspection.inspection_type})`,
       retried_from_log_id: triggeredRetryFrom,
     });
   }

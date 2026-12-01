@@ -49,4 +49,4 @@
 - [x] Etapa 3: informe de ejecución descargable por versiones.
 - [x] Etapa 4: inspección final cumple/no cumple + tipos de vacancia (tipos: aprobados inicial, aprobados por nuevo interesado, aseo post reparaciones).
 - [x] Etapa 4b: revisión final en el celular del receptor, foto opcional y receptor final a HubSpot (inspector_operaciones_trabajos_finales_cl).
-- MX captación: decidir si se quita la regla checkout_received → fecha_de_recepcion_de_form (pisa la fecha del intake; 6 negocios afectados). Espera respuesta de Rodrigo.
+- MX captación: definir con el equipo qué campo recibe la fecha de envío del receptor (hoy omitido).
