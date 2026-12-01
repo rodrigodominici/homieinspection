@@ -42,3 +42,12 @@ describe('final inspector HubSpot field', () => {
     expect(resolveHubSpotProperty('final_inspector', 'captacion', 'CL')).toBeNull();
   });
 });
+
+describe('captación received date', () => {
+  it('Chile captación sends to fecha_de_recepcion_del_checkout_cl on the deal', () => {
+    expect(resolveHubSpotProperty('checkout_received', 'captacion', 'CL')).toBe('fecha_de_recepcion_del_checkout_cl');
+  });
+  it('Chile check-out keeps the lease-contract field', () => {
+    expect(resolveHubSpotProperty('checkout_received', 'check_out', 'CL')).toBe('fecha_de_recepcion_del_checkout');
+  });
+});
