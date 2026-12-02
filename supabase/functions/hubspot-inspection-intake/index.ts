@@ -9,7 +9,8 @@ import '../_shared/sandbox-guard.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { generateSections, normalizeIncomingPayload } from '../_shared/inspection-generator.ts';
 import { enrichCaptacionUnit } from '../_shared/hubspot-unit.ts';
-import { applySourceDefaults, isAuthorizedForSource, upsertExternalReference, type IntakeSource } from '../_shared/intake-source.ts';
+import { applySourceDefaults, upsertExternalReference, type IntakeSource } from '../_shared/intake-source.ts';
+import { authorizeIntake } from '../_shared/temporary-intake-auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,6 +24,7 @@ const SECRETS = {
   hubspot: Deno.env.get('HUBSPOT_INTAKE_SECRET') ?? '',
   rent_manager: Deno.env.get('RENT_MANAGER_INTAKE_SECRET') ?? '',
 };
+const TEMPORARY_TEST_SECRET = Deno.env.get('RENT_MANAGER_INTAKE_TEST_SECRET') ?? '';
 
 async function sha256Hex(input: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
@@ -158,7 +160,7 @@ Deno.serve(async (req: Request) => {
 
   // 1. Auth — each source only accepts its own secret.
   const provided = req.headers.get('x-webhook-secret') ?? '';
-  if (!isAuthorizedForSource(body?.source, provided, SECRETS)) {
+  if (!authorizeIntake(body, provided, SECRETS, TEMPORARY_TEST_SECRET)) {
     console.warn('[intake] rejected: invalid secret');
     return new Response(JSON.stringify({ error: 'unauthorized' }), {
       status: 401,
