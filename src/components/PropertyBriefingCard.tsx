@@ -1,3 +1,4 @@
+import { whatsappPropertyLabel } from '@/lib/whatsapp-property-label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { getEffectiveSnapshot } from '@/lib/inspection-utils';
@@ -171,7 +172,7 @@ export default function PropertyBriefingCard({ inspection }: Props) {
                     variant="ghost"
                     size="icon"
                     className="h-9 w-9 rounded-xl text-[hsl(var(--status-good))]"
-                    onClick={() => window.open(getWhatsAppUrl(tenantWhatsapp, inspection.property_name), '_blank')}
+                    onClick={() => window.open(getWhatsAppUrl(tenantWhatsapp, whatsappPropertyLabel({ address, property_name: inspection.property_name })), '_blank')}
                   >
                     <Phone className="h-4 w-4" />
                   </Button>
@@ -212,7 +213,7 @@ export default function PropertyBriefingCard({ inspection }: Props) {
                 <Button
                   variant="outline"
                   className="flex-1 h-11 rounded-xl gap-2 text-[hsl(var(--status-good))] border-[hsl(var(--status-good))]/30"
-                  onClick={() => window.open(getWhatsAppUrl(tenantWhatsapp, inspection.property_name), '_blank')}
+                  onClick={() => window.open(getWhatsAppUrl(tenantWhatsapp, whatsappPropertyLabel({ address, property_name: inspection.property_name })), '_blank')}
                 >
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp

@@ -1,3 +1,4 @@
+import { whatsappPropertyLabel } from '@/lib/whatsapp-property-label';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -350,7 +351,7 @@ function CoordinationCard({ inspection: insp }: { inspection: AgendaInspection }
               onClick={(e) => {
                 e.preventDefault();
                 const cleaned = tenantWhatsapp.replace(/[^+\d]/g, '');
-                const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar la ${getKeyEventLabel(insp.inspection_type).toLowerCase()} de la propiedad${insp.property_name ? ` ${insp.property_name}` : ''}.`);
+                const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar la ${getKeyEventLabel(insp.inspection_type).toLowerCase()} de la propiedad${whatsappPropertyLabel(insp) ? ` ${whatsappPropertyLabel(insp)}` : ''}.`);
                 window.open(`https://wa.me/${cleaned}?text=${msg}`, '_blank');
               }}
             >

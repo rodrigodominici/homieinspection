@@ -1,3 +1,4 @@
+import { whatsappPropertyLabel } from '@/lib/whatsapp-property-label';
 import { readSnapshot, refreshSnapshot, isOffline } from '@/shared/lib/inspection-snapshot';
 import { preloadInspectorScreens, isAppShellReady } from '@/lib/offline-readiness';
 import { withTimeout } from '@/shared/lib/offline-queue';
@@ -215,7 +216,7 @@ export default function InspectorInspectionDetail() {
   const openWhatsApp = () => {
     if (!tenantWhatsapp) return;
     const cleaned = tenantWhatsapp.replace(/[^+\d]/g, '');
-    const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar la recolección de llaves de la propiedad${inspection.property_name ? ` ${inspection.property_name}` : ''}.`);
+    const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar la recolección de llaves de la propiedad${whatsappPropertyLabel(inspection) ? ` ${whatsappPropertyLabel(inspection)}` : ''}.`);
     window.open(`https://wa.me/${cleaned}?text=${msg}`, '_blank');
   };
 
@@ -544,7 +545,7 @@ export default function InspectorInspectionDetail() {
               className="rounded-xl text-[hsl(var(--status-good))]"
               onClick={() => {
                 const cleaned = tenantWhatsapp.replace(/[^+\d]/g, '');
-                const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar el checkout de la propiedad${inspection.property_name ? ` ${inspection.property_name}` : ''}.`);
+                const msg = encodeURIComponent(`Hola, soy de Homie. Te contacto para coordinar el checkout de la propiedad${whatsappPropertyLabel(inspection) ? ` ${whatsappPropertyLabel(inspection)}` : ''}.`);
                 window.open(`https://wa.me/${cleaned}?text=${msg}`, '_blank');
               }}
             >
