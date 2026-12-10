@@ -26,3 +26,10 @@ Con check-out MX activo, HI trataría estas 8 como check-outs reales: mandaría 
 ## Detalle técnico
 - UPDATE `inspections.inspection_type = 'captacion'` para los 8 ids, más un registro por cada uno en `inspection_audit_log`.
 - Las secciones ya generadas no cambian, así que la estructura del formulario queda como estaba (no se agrega la sección de fotos de comercialización).
+
+## Por qué pasó
+No vinieron de HubSpot. Las 8 las cargó a mano un administrador (Hector Policarpo) con la carga manual de HI, entre el 06/10 y el 05/11, y en todas eligió el tipo «check-out». Seguramente fue porque en esas fechas las captaciones de México todavía no llegaban solas desde HubSpot. Hoy sí llegan solas y con el tipo correcto.
+
+## Mensaje para Sofi (se entrega al terminar)
+Sofi, encontramos 8 inspecciones de México que en HI figuraban como check-out pero eran captaciones. No vinieron de HubSpot: un administrador las cargó a mano entre el 06/10 y el 05/11 y en todas eligió el tipo «check-out». Ya las pasamos a captación sin tocar fotos, respuestas ni informes, y el cambio quedó anotado en el historial de cada una.
+Les pido que tengan cuidado con estos casos: si alguna vez hay que crear una inspección a mano, revisen bien el tipo antes de guardarla. Una captación cargada como check-out haría que, con el check-out de México activo, HI mande fechas a los campos de check-out en HubSpot. Ahora que las captaciones llegan solas desde HubSpot, la carga manual debería ser la excepción.
