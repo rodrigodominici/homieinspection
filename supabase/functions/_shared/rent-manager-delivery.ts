@@ -18,4 +18,9 @@ export function simulatedReceiver(payload: Record<string, unknown>, seen: Set<st
 }
 export function isHead(row: { id: string; inspection_id: string; created_at: string }, rows: { id: string; inspection_id: string; created_at: string; status: string }[]) {
   return !rows.some(r => r.inspection_id === row.inspection_id && ['pending', 'sending', 'error'].includes(r.status) && (r.created_at < row.created_at || (r.created_at === row.created_at && r.id < row.id)));
+}export type RmTarget = { url: string; secret: string } | null;
+// Test inspections only ever go to staging, real ones only to production; never fall back across.
+export function resolveTarget(isTest: boolean, env: { prodUrl?: string; prodSecret?: string; testUrl?: string; testSecret?: string }): RmTarget {
+  const [url, secret] = isTest ? [env.testUrl, env.testSecret] : [env.prodUrl, env.prodSecret];
+  return configured(url, secret) ? { url: url!.trim(), secret: secret!.trim() } : null;
 }

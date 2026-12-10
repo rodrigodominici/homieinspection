@@ -6,6 +6,7 @@ import { revisionError } from '@/lib/quotation-revision';
 import { PublishedVersionsTimeline } from '@/pages/executive/review-detail/PublishedVersionsTimeline';
 import { HubSpotDealLink } from '@/components/inspection/HubSpotDealLink';
 import { RentManagerVisitControls } from '@/components/inspection/RentManagerVisitControls';
+import { RentManagerTestPanel } from '@/components/admin/RentManagerTestPanel';
 import { sameMarket } from '@/lib/markets';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -824,6 +825,7 @@ export default function AdminInspectionDetail() {
         </div>
         <HubSpotDealLink inspectionId={inspection.id} />
         <RentManagerVisitControls inspectionId={inspection.id} mode="executive" />
+        {(inspection as any).is_test && <RentManagerTestPanel inspectionId={inspection.id} />}
         <ParkingStorageEditor
           inspectionId={inspection.id}
           snapshot={getEffectiveSnapshot(inspection) as Record<string, unknown>}

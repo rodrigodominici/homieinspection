@@ -3,7 +3,7 @@ import { isSandboxBackend } from '../_shared/sandbox-guard.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
-import { configured, deliveryResult, simulatedReceiver } from '../_shared/rent-manager-delivery.ts';
+import { configured, deliveryResult, resolveTarget, simulatedReceiver } from '../_shared/rent-manager-delivery.ts';
 import { timingSafeEqual } from '../_shared/intake-source.ts';
 import { publicAppOrigin, reportLinks, publicPhotoUrl } from '../_shared/rent-manager-links.ts';
 import { preparePhotoPayload } from '../_shared/rent-manager-photos.ts';
@@ -33,9 +33,8 @@ Deno.serve(async req => {
   }
   const simulation = parsed.data.simulate;
   if (simulation && !isSandboxBackend()) return reply({ error: 'simulation_only_in_draft' }, 403);
-  const target = Deno.env.get('RENT_MANAGER_WEBHOOK_URL');
-  const secret = Deno.env.get('RENT_MANAGER_WEBHOOK_SECRET');
-  if (!simulation && (!configured(target, secret) || isSandboxBackend())) return reply({ status: 'pending', reason: isSandboxBackend() ? 'draft_external_delivery_disabled' : 'not_configured', sent: 0 });
+  const env = { prodUrl: Deno.env.get('RENT_MANAGER_WEBHOOK_URL'), prodSecret: Deno.env.get('RENT_MANAGER_WEBHOOK_SECRET'), testUrl: Deno.env.get('RENT_MANAGER_TEST_WEBHOOK_URL'), testSecret: Deno.env.get('RENT_MANAGER_TEST_WEBHOOK_SECRET') };
+  if (!simulation && ((!configured(env.prodUrl, env.prodSecret) && !configured(env.testUrl, env.testSecret)) || isSandboxBackend())) return reply({ status: 'pending', reason: isSandboxBackend() ? 'draft_external_delivery_disabled' : 'not_configured', sent: 0 });
   try {
     async function prepare(row: any) {
       const payload = await preparePhotoPayload(row, async inspectionId => {
@@ -76,14 +75,18 @@ Deno.serve(async req => {
           } else {
             const { error: persistError } = await admin.from('rent_manager_outbox').update({ payload }).eq('id', row.id).eq('claim_id', row.claim_id);
             if (persistError) throw persistError;
-            const response = await fetch(target ?? '', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': secret ?? '' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000), redirect: 'error' });
+            const { data: insp, error: testError } = await admin.from('inspections').select('is_test').eq('id', row.inspection_id).single();
+            if (testError || !insp) throw testError ?? new Error('missing_inspection');
+            const dest = resolveTarget(insp.is_test === true, env);
+            if (!dest) { status = null; failure = insp.is_test ? 'Destino de prueba no configurado' : 'Destino de producción no configurado'; throw new Error('no_target'); }
+            const response = await fetch(dest.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': dest.secret }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000), redirect: 'error' });
             status = response.status;
             const text = await response.text();
             try { responseBody = JSON.parse(text); } catch { responseBody = text.slice(0, 4000); }
           }
           if (status !== 200) failure = typeof (responseBody as any)?.error === 'string' ? (responseBody as any).error : `HTTP ${status}`;
-        } catch {
-          failure = 'Error de conexión o preparación del envío';
+        } catch (e) {
+          failure = (e as Error)?.message === 'no_target' && failure ? failure : 'Error de conexión o preparación del envío';
         }
         const result = deliveryResult(status, simulation ? row.simulated_attempts : row.attempts);
         const changes = simulation ? { simulated_status: result.status, simulated_next_attempt_at: result.next_attempt_at, simulated_payload: payload, simulated_at: new Date().toISOString(), simulated_response_status: status, simulated_response: responseBody, simulated_last_error: failure, simulated_claim_id: null, simulated_sending_at: null } : { ...result, payload, response_status: status, response_body: responseBody, last_error: failure, sent_at: result.status === 'sent' ? new Date().toISOString() : null, claim_id: null, sending_at: null };
