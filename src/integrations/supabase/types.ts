@@ -3155,6 +3155,10 @@ export type Database = {
         }
         Returns: Json
       }
+      rm_test_replace_final_photos: {
+        Args: { p_inspection_id: string; p_paths: string[] }
+        Returns: Json
+      }
       rm_visit_enabled: { Args: { p_id: string }; Returns: boolean }
       rm_wake_dispatch: { Args: Record<PropertyKey, never>; Returns: undefined }
       save_quotation_revision_change: {

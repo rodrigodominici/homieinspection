@@ -22,7 +22,7 @@ const STEPS: { key: string; label: string; events: string[]; date?: boolean; pho
   { key: 'publish', label: 'f. Reporte publicado', events: ['inspection.report_published'] },
   { key: 'owner_feedback', label: 'g. Respuesta del propietario (acepta)', events: ['inspection.owner_feedback'] },
   { key: 'work_order', label: 'h. Orden de trabajo (1º crea, 2º termina)', events: ['inspection.work_order_updated'] },
-  { key: 'final_photos', label: 'h. Fotos finales (2 de muestra)', events: ['inspection.final_photos_ready'], photos: 'after' },
+  { key: 'final_photos', label: 'h. Fotos finales (10 de muestra)', events: ['inspection.final_photos_ready'], photos: 'after' },
   { key: 'finalize', label: 'h. Cierre', events: ['inspection.finalized'] },
 ];
 
@@ -69,11 +69,24 @@ export function RentManagerTestPanel({ inspectionId }: { inspectionId: string })
     }
   }
 
+  async function seedFinalPhotos(count: number) {
+    const paths: string[] = [];
+    for (let n = 1; n <= count; n++) {
+      const path = `inspections/${inspectionId}/rm-test/after-${crypto.randomUUID()}.jpg`;
+      const up = await supabase.storage.from('inspection-photos').upload(path, await sampleJpeg(n, 'Final'), { contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+      paths.push(path);
+    }
+    // Replaces the whole final gallery and emits a single final_photos_ready event.
+    const { error } = await supabase.rpc('rm_test_replace_final_photos' as any, { p_inspection_id: inspectionId, p_paths: paths });
+    if (error) throw error;
+  }
+
   async function run(step: typeof STEPS[number]) {
     setBusy(step.key);
     try {
       if (step.photos === 'marketing') await seedPhotos('marketing', 10);
-      if (step.photos === 'after') await seedPhotos('after', 2);
+      if (step.photos === 'after') await seedFinalPhotos(10);
       if (step.key !== 'final_photos') {
         const { data, error } = await supabase.rpc('rm_test_advance', { p_id: inspectionId, p_step: step.key, p_date: step.date ? date : null, p_inspector: inspector || null, p_executive: executive || null, p_contractor: contractor || null });
         if (error) throw error;
