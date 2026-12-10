@@ -12,7 +12,7 @@
 - Quotation revisions with an existing OT use a separate draft/change ledger and transactional investor decisions; approved changes update the same OT, affected items pause during review, and removals archive rather than erase evidence. Why: edits must not bypass approval or rewrite completed work.
 - Sent quotation history reuses immutable inspection_report_versions snapshots; admin and executive publication use publish_quotation_version transactionally, while comparison and PDF read only captured pricing/tax/discount and per-version owner decisions. Why: republication must not rewrite evidence or race version allocation; destructive inspection deletion remains the explicit admin exception.
 - Pending quotation items use an explicit is_pending_quote flag across pricing, published snapshots, owner decisions and work-order eligibility; zero price alone never means pending. Why: unpaid estimates must not be confused with free approved work.
-- RM listing lookup maps location.unit to unit_number, never parsing addresses. Why: upstream sends the apartment separately.
+- RM listing lookup maps location.unit to unit_number, never parsing addresses. Why: sent separately.
 - Chilean HubSpot captación intake recovers missing unit_number from the verified deal property numero_de_departamento before saving the normalized snapshot, while retaining the raw webhook. Why: incoming deal events omit the apartment even when HubSpot has it.
 
 - Offline app shell uses `vite-plugin-pwa` (generateSW → `/sw.js`, NetworkFirst for HTML and REST GETs) registered only from `src/lib/register-sw.ts`, which refuses dev/preview/iframe/`?sw=off`. Why: unguarded workers trapped devices on stale builds.
@@ -25,7 +25,7 @@
 - Mexican captaciones are approved by Homie: publish_quotation_version marks owner feedback accepted and stores homie_approved in the snapshot, the owner link shows only the findings report (no budget tab, read-only), and finalize skips the work-done check when no work order exists. Why: MX continuous rent has no owner approval and repairs happen later.
 - MX captación checkout_received writes no field (logged skipped) until defined. Why: the intake owns fecha_de_recepcion_de_form.
 - MX captación intake fills HubSpot deal fecha_de_recepcion_de_form from the HI creation date (Mexico City) only when empty, logging to hubspot_sync_log. Why: the RC maintenance pipeline measures form-to-visit time and manual values must not be overwritten.
-- List date filters use src/shared/lib/date-range-filter.ts (field: scheduled/created/keys, range, order) persisted per list in sessionStorage. Why: one rule for admin, executive and receiver lists.
+- List date filters use src/shared/lib/date-range-filter.ts (field: scheduled/created/keys, range, order) persisted per list in sessionStorage. Why: one rule for all lists.
 - Optional marketing photos: CL check-in uses section `marketing_photos_checkin` (type marketing_photos, no minimum) and work-order review uses photo_stage `marketing_work`; both stay out of owner reports, Slack, Hunter and Rent Manager. Why: only captación galleries feed listing channels.
 - Review screens list sections via `isReviewVisibleSection` (spaces plus read-only closing_operational/marketing_photos). Why: filtering to repairable spaces hid Otros Generales from executives and admins.
 - CL HubSpot updates send receptor/executive owner IDs by profile email (check-out and captación use different fields, see property-map.ts); unresolved omitted. Why: no double entry, no wrong owners.
