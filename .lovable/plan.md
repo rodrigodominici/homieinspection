@@ -19,7 +19,7 @@ Solo admins, solo visible en inspecciones con `is_test = true`. Cada botón hace
 - b. Agendar / reprogramar visita con fecha.
 - c. Coordinar llaves (fecha) y luego actualizar estado de llaves.
 - d. Fecha "disponible desde".
-- e. Fotos comerciales de muestra: sube imágenes de muestra a la sección de comercialización y la marca completa.
+- e. Fotos comerciales de muestra: sube 10 imágenes de muestra (mismo mínimo que las reales; tu pedido decía 4, pero se mantiene la regla de 10) a la sección de comercialización y la marca completa.
 - f. Enviar inspección y publicar reporte.
 - g. Respuesta del propietario (acepta todo).
 - h. Orden de trabajo, fotos finales de muestra y cierre.
