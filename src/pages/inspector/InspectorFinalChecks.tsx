@@ -8,10 +8,18 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import InspectorBottomNav from '@/components/InspectorBottomNav';
+import SignedPhotoImg from '@/components/SignedPhotoImg';
 import { VACANCY_TYPES } from '@/components/work-orders/FinalInspectionPanel';
 import { finalCheckErrorText, recordFinalCheck } from '@/modules/work-orders/api/final-checks.service';
 
-interface Item { id: string; title: string; vacancy_type: string | null; last: { result: string; comment: string | null } | null }
+interface WarrantyPhoto { id: string; storage_path: string; created_at: string }
+interface Item {
+  id: string;
+  title: string;
+  vacancy_type: string | null;
+  last: { result: string; comment: string | null } | null;
+  warranty_photos?: WarrantyPhoto[];
+}
 interface Assignment { work_order_id: string; status: string; inspection_id: string; property_name: string | null; address: string | null; items: Item[] }
 
 /** Receptor mobile screen: final review (cumple / no cumple) of work orders assigned to them. */
@@ -63,6 +71,17 @@ export default function InspectorFinalChecks() {
                       {it.last && <Badge variant={it.last.result === 'complies' ? 'default' : 'destructive'}>{it.last.result === 'complies' ? 'Cumple' : 'No cumple'}</Badge>}
                     </div>
                     {it.vacancy_type && <p className="text-xs text-muted-foreground">{VACANCY_TYPES[it.vacancy_type]}</p>}
+                    {it.last?.comment && <p className="text-xs text-muted-foreground">Última observación: {it.last.comment}</p>}
+                    {(it.warranty_photos?.length ?? 0) > 0 && (
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-muted-foreground">Fotos de garantía ({it.warranty_photos!.length})</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {it.warranty_photos!.map((p) => (
+                            <SignedPhotoImg key={p.id} url="" storagePath={p.storage_path} alt="Foto de garantía" loading="lazy" className="aspect-square w-full rounded object-cover bg-muted" />
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {ready && (
                       <div className="flex flex-col gap-2">
                         <Input placeholder="Comentario (obligatorio si no cumple)" value={notes[it.id] ?? ''} onChange={(e) => setNotes({ ...notes, [it.id]: e.target.value })} />

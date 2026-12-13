@@ -187,8 +187,18 @@ export interface InspectionPhoto {
   created_at: string;
   /** Reparación de la orden de trabajo a la que pertenece la evidencia. */
   work_order_item_id?: string | null;
-  /** Evidencia antes / después del trabajo del contratista. */
-  photo_stage?: 'before' | 'after' | null;
+  /** Evidencia antes / después / garantía del trabajo del contratista. */
+  photo_stage?: 'before' | 'after' | 'warranty' | 'marketing' | 'marketing_work' | null;
+}
+
+export interface WorkOrderFinalCheck {
+  id: string;
+  work_order_id: string;
+  work_order_item_id: string;
+  result: 'complies' | 'not_complies';
+  comment: string | null;
+  photo_path: string | null;
+  created_at: string;
 }
 
 export interface InspectionWorkOrder {

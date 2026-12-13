@@ -3346,6 +3346,10 @@ export type Database = {
           property_name: string
         }[]
       }
+      contractor_published_findings_report: {
+        Args: { p_work_order_id: string }
+        Returns: Json
+      }
       contractor_reject_work_order: {
         Args: { p_reason: string; p_work_order_id: string }
         Returns: Json

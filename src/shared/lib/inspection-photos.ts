@@ -167,8 +167,8 @@ export interface UploadInspectionPhotosOpts {
   fieldKey?: string | null;
   /** Evidencia de obra: reparación de la orden de trabajo. */
   workOrderItemId?: string | null;
-  /** Evidencia antes / después del trabajo del contratista. */
-  photoStage?: 'before' | 'after' | 'marketing_work' | null;
+  /** Evidencia antes / después / garantía del trabajo del contratista. */
+  photoStage?: 'before' | 'after' | 'warranty' | 'marketing_work' | null;
 }
 
 const UPLOAD_CONCURRENCY = 3;

@@ -21,6 +21,7 @@ import {
   acceptWorkOrder,
   rejectWorkOrderByContractor,
   submitWorkOrder,
+  itemNeedsWarrantyPhotos,
   type WorkOrderDetail,
 } from '@/modules/work-orders/api/work-orders.service';
 import {
@@ -75,6 +76,8 @@ export default function ContractorWorkOrderDetail() {
   const missingPhotos = items.filter(
     (i) => i.status === 'done' && !i.photos.some((p) => p.photo_stage === 'after'),
   );
+  const warrantyItems = items.filter((i) => i.latest_final_check?.result === 'not_complies');
+  const missingWarrantyPhotos = items.filter(itemNeedsWarrantyPhotos);
 
   const handleAccept = async () => {
     if (!id) return;
@@ -176,6 +179,14 @@ export default function ContractorWorkOrderDetail() {
               Devuelta con observaciones: {detail.order.review_note}
             </p>
           )}
+          {warrantyItems.length > 0 && (
+            <div className="rounded-md border border-[hsl(var(--status-needs-changes-fg))]/30 bg-[hsl(var(--status-needs-changes-bg))] p-2.5 text-xs text-[hsl(var(--status-needs-changes-fg))] space-y-0.5">
+              <p className="font-semibold">
+                Garantía pendiente en {warrantyItems.length} {warrantyItems.length === 1 ? 'partida' : 'partidas'}
+              </p>
+              <p>Abrí cada partida marcada como «No cumple» para ver la observación y subir fotos de la garantía.</p>
+            </div>
+          )}
           {detail?.order.status === 'in_review' && (
             <p className="text-xs text-muted-foreground">Enviado a revisión. Homie va a revisar tu registro.</p>
           )}
@@ -248,23 +259,41 @@ export default function ContractorWorkOrderDetail() {
         {items.map((item, idx) => {
           const area = item.repair?.section?.section_title ?? 'Otros';
           const prevArea = idx > 0 ? (items[idx - 1].repair?.section?.section_title ?? 'Otros') : null;
+          const isWarranty = item.latest_final_check?.result === 'not_complies';
+          const warrantyPhotosCount = item.photos.filter((p) => p.photo_stage === 'warranty').length;
+          const needsWarrantyPhoto = itemNeedsWarrantyPhotos(item);
           const header = area !== prevArea ? (
             <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{area}</p>
           ) : null;
           const card = (
-            <Card className="active:scale-[0.99] transition-transform">
+            <Card className={`active:scale-[0.99] transition-transform${isWarranty ? ' border-[hsl(var(--status-needs-changes-fg))]/40' : ''}`}>
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium leading-snug">{item.repair?.title_snapshot ?? 'Reparación'}</p>
                   <div className="flex items-center gap-2 flex-wrap">
                     {item.quotation_paused && <span className="text-xs text-muted-foreground">Pausada · aprobación pendiente</span>}
+                    {isWarranty && (
+                      <span className="whitespace-nowrap rounded-full bg-[hsl(var(--status-needs-changes-bg))] px-2 py-0.5 text-[11px] font-semibold text-[hsl(var(--status-needs-changes-fg))]">
+                        No cumple · Garantía
+                      </span>
+                    )}
                     <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${workOrderItemToneClass(item.status)}`}>
                       {workOrderItemStatusLabel(item.status)}
                     </span>
                     <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                       <Camera className="h-3 w-3" /> {item.photos.length}
                     </span>
+                    {isWarranty && (
+                      <span className={`text-[11px] ${needsWarrantyPhoto ? 'text-[hsl(var(--status-needs-changes-fg))] font-medium' : 'text-muted-foreground'}`}>
+                        {needsWarrantyPhoto ? 'Falta foto de garantía' : `Garantía: ${warrantyPhotosCount}`}
+                      </span>
+                    )}
                   </div>
+                  {isWarranty && item.latest_final_check?.comment && (
+                    <p className="text-xs text-[hsl(var(--status-needs-changes-fg))] line-clamp-2">
+                      Observación: {item.latest_final_check.comment}
+                    </p>
+                  )}
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
               </CardContent>
@@ -277,7 +306,7 @@ export default function ContractorWorkOrderDetail() {
       </div>
 
       {editable && (
-        <div className="sticky bottom-20 space-y-2">
+        <div className="sticky bottom-20 space-y-2 rounded-xl bg-background/95 p-2 backdrop-blur-sm">
           {!allResolved && (
             <p className="text-xs text-muted-foreground text-center">
               Registrá todas las reparaciones antes de enviar.
@@ -288,9 +317,14 @@ export default function ContractorWorkOrderDetail() {
               Faltan fotos del después en {missingPhotos.length} {missingPhotos.length === 1 ? 'reparación' : 'reparaciones'}.
             </p>
           )}
+          {allResolved && missingPhotos.length === 0 && missingWarrantyPhotos.length > 0 && (
+            <p className="text-xs text-center font-medium text-[hsl(var(--status-needs-changes-fg))]">
+              Faltan fotos de garantía en {missingWarrantyPhotos.length} {missingWarrantyPhotos.length === 1 ? 'partida marcada como no cumple' : 'partidas marcadas como no cumple'}.
+            </p>
+          )}
           <Button
             className="w-full h-12"
-            disabled={!allResolved || missingPhotos.length > 0 || busy}
+            disabled={!allResolved || missingPhotos.length > 0 || missingWarrantyPhotos.length > 0 || busy}
             onClick={() => setClosing(true)}
           >
             {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}

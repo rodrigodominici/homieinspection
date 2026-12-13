@@ -8,7 +8,7 @@ import ContractorLayout from './ContractorLayout';
 import SignedPhotoImg from '@/components/SignedPhotoImg';
 import {
   fetchWorkOrderDetail,
-  fetchFindingsReport,
+  fetchContractorFindingsReport,
   type FindingsReport,
 } from '@/modules/work-orders/api/work-orders.service';
 
@@ -36,7 +36,7 @@ export default function ContractorFindingsReport() {
     (async () => {
       try {
         const detail = await fetchWorkOrderDetail(id);
-        const r = await fetchFindingsReport(detail.order.inspection_id);
+        const r = await fetchContractorFindingsReport(id, detail.order.inspection_id);
         if (cancelled) return;
         setReport({
           ...r,
@@ -70,6 +70,11 @@ export default function ContractorFindingsReport() {
         <Card><CardContent className="p-4 text-sm text-muted-foreground">No hay informe disponible.</CardContent></Card>
       ) : (
         <>
+          <p className="text-xs text-muted-foreground px-1">
+            {report.source === 'published'
+              ? `Versión compartida con el propietario${report.version_number ? ` · v${report.version_number}` : ''}${report.published_at ? ` · ${new Date(report.published_at).toLocaleDateString('es-CL')}` : ''}`
+              : 'Sin informe publicado para el propietario todavía; mostrando los hallazgos actuales.'}
+          </p>
           <Card>
             <CardContent className="p-4 space-y-2">
               <p className="text-sm font-semibold flex items-center gap-2">

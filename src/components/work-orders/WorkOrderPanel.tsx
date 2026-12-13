@@ -342,17 +342,38 @@ export default function WorkOrderPanel({
                         </p>
                       )}
                       {item.photos.length > 0 ? (
-                        <div className="grid grid-cols-6 gap-2">
-                          {item.photos.map((p) => (
-                            <SignedPhotoImg
-                              key={p.id}
-                              url=""
-                              storagePath={p.storage_path}
-                              alt={`Evidencia ${p.photo_stage === 'before' ? 'antes' : 'después'} del trabajo`}
-                              loading="lazy"
-                              className="aspect-square w-full rounded-md object-cover bg-muted"
-                            />
-                          ))}
+                        <div className="space-y-2">
+                          {item.photos.some((p) => p.photo_stage !== 'warranty') && (
+                            <div className="grid grid-cols-6 gap-2">
+                              {item.photos.filter((p) => p.photo_stage !== 'warranty').map((p) => (
+                                <SignedPhotoImg
+                                  key={p.id}
+                                  url=""
+                                  storagePath={p.storage_path}
+                                  alt={`Evidencia ${p.photo_stage === 'before' ? 'antes' : 'después'} del trabajo`}
+                                  loading="lazy"
+                                  className="aspect-square w-full rounded-md object-cover bg-muted"
+                                />
+                              ))}
+                            </div>
+                          )}
+                          {item.photos.some((p) => p.photo_stage === 'warranty') && (
+                            <div className="space-y-1">
+                              <p className="text-[11px] font-medium text-muted-foreground">Fotos de garantía</p>
+                              <div className="grid grid-cols-6 gap-2">
+                                {item.photos.filter((p) => p.photo_stage === 'warranty').map((p) => (
+                                  <SignedPhotoImg
+                                    key={p.id}
+                                    url=""
+                                    storagePath={p.storage_path}
+                                    alt="Evidencia de garantía del trabajo"
+                                    loading="lazy"
+                                    className="aspect-square w-full rounded-md object-cover bg-muted"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <p className="text-xs text-muted-foreground flex items-center gap-1">

@@ -35,7 +35,7 @@ export default function ContractorItemDetail() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [accepting, setAccepting] = useState(false);
-  const [uploadingStage, setUploadingStage] = useState<'before' | 'after' | null>(null);
+  const [uploadingStage, setUploadingStage] = useState<'before' | 'after' | 'warranty' | null>(null);
 
   const [status, setStatus] = useState<WorkOrderItemStatus>('pending');
   const [comment, setComment] = useState('');
@@ -43,6 +43,7 @@ export default function ContractorItemDetail() {
 
   const beforeInput = useRef<HTMLInputElement>(null);
   const afterInput = useRef<HTMLInputElement>(null);
+  const warrantyInput = useRef<HTMLInputElement>(null);
 
   /**
    * `resetForm` en false conserva lo que el contratista está editando (estado,
@@ -75,7 +76,10 @@ export default function ContractorItemDetail() {
   const canUpload = editable && !!item?.repair;
   const pendingAcceptance = isWorkOrderPendingAcceptance(orderStatus) && !!item && !item.is_archived;
   const before = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage === 'before'), [item]);
-  const after = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage !== 'before'), [item]);
+  const after = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage === 'after' || p.photo_stage == null), [item]);
+  const warranty = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage === 'warranty'), [item]);
+  const latestCheck = item?.latest_final_check ?? null;
+  const showWarrantyBlock = latestCheck?.result === 'not_complies' || warranty.length > 0 || (item?.final_checks?.some((c) => c.result === 'not_complies') ?? false);
 
   const handleAccept = async () => {
     if (!id || accepting || !pendingAcceptance) return;
@@ -113,7 +117,7 @@ export default function ContractorItemDetail() {
     }
   };
 
-  const handleUpload = async (files: FileList | null, stage: 'before' | 'after') => {
+  const handleUpload = async (files: FileList | null, stage: 'before' | 'after' | 'warranty') => {
     if (!files || files.length === 0) return;
     if (!inspectionId || !item?.repair || !itemId || !canUpload) {
       toast.error('No se pudo cargar la reparación. Volvé a abrirla antes de subir fotos.');
@@ -131,7 +135,7 @@ export default function ContractorItemDetail() {
         workOrderItemId: itemId,
         photoStage: stage,
       });
-      toast.success('Fotos subidas');
+      toast.success(stage === 'warranty' ? 'Fotos de garantía subidas' : 'Fotos subidas');
     } catch (error) {
       const message = photoUploadErrorLabel(error);
       toast.error(message.title, { description: message.description });
@@ -150,16 +154,22 @@ export default function ContractorItemDetail() {
     );
   }
 
-  const renderGallery = (photos: typeof before, stage: 'before' | 'after') => (
+  const stageLabel = (stage: 'before' | 'after' | 'warranty') =>
+    stage === 'before' ? 'Antes' : stage === 'after' ? 'Después' : 'Fotos de garantía';
+
+  const stageInput = (stage: 'before' | 'after' | 'warranty') =>
+    stage === 'before' ? beforeInput : stage === 'after' ? afterInput : warrantyInput;
+
+  const renderGallery = (photos: typeof before, stage: 'before' | 'after' | 'warranty') => (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">{stage === 'before' ? 'Antes' : 'Después'}</p>
+        <p className="text-sm font-medium">{stageLabel(stage)}</p>
         {canUpload && (
           <Button
             variant="outline"
             size="sm"
             disabled={uploadingStage !== null}
-            onClick={() => (stage === 'before' ? beforeInput : afterInput).current?.click()}
+            onClick={() => stageInput(stage).current?.click()}
           >
             {uploadingStage === stage ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Camera className="h-3.5 w-3.5 mr-1" />}
             Agregar
@@ -175,7 +185,7 @@ export default function ContractorItemDetail() {
               key={p.id}
               url=""
               storagePath={p.storage_path}
-              alt={`Foto ${stage === 'before' ? 'antes' : 'después'} de la reparación`}
+              alt={`${stageLabel(stage)} de la reparación`}
               loading="lazy"
               className="aspect-square w-full rounded-lg object-cover bg-muted"
             />
@@ -209,6 +219,47 @@ export default function ContractorItemDetail() {
           {item?.repair?.notes && <p className="text-xs text-muted-foreground">Nota: {item.repair.notes}</p>}
         </CardContent>
       </Card>
+
+      {showWarrantyBlock && (
+        <Card className={latestCheck?.result === 'not_complies' ? 'border-[hsl(var(--status-needs-changes-fg))]/40' : undefined}>
+          <CardContent className="p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold">Revisión final · Garantía</p>
+              {latestCheck && (
+                <span
+                  className={cn(
+                    'whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                    latestCheck.result === 'not_complies'
+                      ? 'bg-[hsl(var(--status-needs-changes-bg))] text-[hsl(var(--status-needs-changes-fg))]'
+                      : 'bg-primary/10 text-primary',
+                  )}
+                >
+                  {latestCheck.result === 'not_complies' ? 'No cumple' : 'Cumple'}
+                </span>
+              )}
+            </div>
+            {latestCheck?.comment && (
+              <p className="text-xs text-foreground whitespace-pre-line">
+                <span className="font-medium">Observación del receptor: </span>
+                {latestCheck.comment}
+              </p>
+            )}
+            {latestCheck?.photo_path && (
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Foto de la observación</p>
+                <SignedPhotoImg
+                  url=""
+                  storagePath={latestCheck.photo_path}
+                  alt="Foto de observación del receptor"
+                  loading="lazy"
+                  className="h-32 w-32 rounded-lg object-cover bg-muted"
+                />
+              </div>
+            )}
+            {renderGallery(warranty, 'warranty')}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="p-4 space-y-4">
@@ -272,6 +323,7 @@ export default function ContractorItemDetail() {
 
       <input ref={beforeInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void handleUpload(e.target.files, 'before'); e.target.value = ''; }} />
       <input ref={afterInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void handleUpload(e.target.files, 'after'); e.target.value = ''; }} />
+      <input ref={warrantyInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void handleUpload(e.target.files, 'warranty'); e.target.value = ''; }} />
     </ContractorLayout>
   );
 }

@@ -3,6 +3,7 @@ import type {
   InspectionPhoto,
   InspectionWorkOrder,
   InspectionWorkOrderItem,
+  WorkOrderFinalCheck,
 } from '@/lib/types';
 import type { WorkOrderItemStatus } from '@/lib/work-order-status';
 
@@ -74,6 +75,17 @@ export interface WorkOrderItemDetail extends InspectionWorkOrderItem {
     notes: string | null;
   } | null;
   photos: InspectionPhoto[];
+  final_checks: WorkOrderFinalCheck[];
+  latest_final_check: WorkOrderFinalCheck | null;
+}
+
+/** Devuelve true si la partida quedó en «No cumple» y todavía no tiene foto de garantía posterior. */
+export function itemNeedsWarrantyPhotos(item: Pick<WorkOrderItemDetail, 'latest_final_check' | 'photos'>): boolean {
+  const check = item.latest_final_check;
+  if (!check || check.result !== 'not_complies') return false;
+  return !item.photos.some(
+    (p) => p.photo_stage === 'warranty' && p.created_at >= check.created_at,
+  );
 }
 
 export interface WorkOrderDetail {
@@ -108,22 +120,38 @@ export async function fetchWorkOrderDetail(workOrderId: string): Promise<WorkOrd
   const itemIds = rawItems.map((i) => i.id);
 
   let photos: InspectionPhoto[] = [];
+  let finalChecks: WorkOrderFinalCheck[] = [];
   if (itemIds.length > 0) {
-    const { data: photoRows, error: photoErr } = await supabase
-      .from('inspection_photos')
-      .select('*')
-      .in('work_order_item_id', itemIds)
-      .order('created_at', { ascending: true });
-    if (photoErr) throw photoErr;
-    photos = (photoRows ?? []) as unknown as InspectionPhoto[];
+    const [photoRes, checkRes] = await Promise.all([
+      supabase
+        .from('inspection_photos')
+        .select('*')
+        .in('work_order_item_id', itemIds)
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('work_order_final_checks')
+        .select('id,work_order_id,work_order_item_id,result,comment,photo_path,created_at')
+        .eq('work_order_id', workOrderId)
+        .order('created_at', { ascending: false }),
+    ]);
+    if (photoRes.error) throw photoRes.error;
+    photos = (photoRes.data ?? []) as unknown as InspectionPhoto[];
+    if (!checkRes.error) {
+      finalChecks = (checkRes.data ?? []) as unknown as WorkOrderFinalCheck[];
+    }
   }
 
   const items = rawItems
     .filter(item => !item.is_archived)
-    .map((item) => ({
-      ...item,
-      photos: photos.filter((p) => p.work_order_item_id === item.id),
-    }))
+    .map((item) => {
+      const itemChecks = finalChecks.filter((c) => c.work_order_item_id === item.id);
+      return {
+        ...item,
+        photos: photos.filter((p) => p.work_order_item_id === item.id),
+        final_checks: itemChecks,
+        latest_final_check: itemChecks[0] ?? null,
+      };
+    })
     .sort((a, b) =>
       (a.repair?.section?.sort_order ?? 9999) - (b.repair?.section?.sort_order ?? 9999) ||
       (a.repair?.title_snapshot ?? '').localeCompare(b.repair?.title_snapshot ?? ''));
@@ -256,6 +284,9 @@ export interface FindingsSection {
 }
 
 export interface FindingsReport {
+  source: 'published' | 'live';
+  version_number?: number | null;
+  published_at?: string | null;
   sections: FindingsSection[];
   repairs: {
     id: string;
@@ -338,8 +369,75 @@ export async function fetchFindingsReport(inspectionId: string): Promise<Finding
     .filter((s) => s.fields.length > 0 || s.photos.length > 0 || !!s.final_observation);
 
   return {
+    source: 'live',
+    version_number: null,
+    published_at: null,
     sections,
     repairs: (repairsRes.data ?? []) as unknown as FindingsReport['repairs'],
+  };
+}
+
+interface PublishedContractorFindingsPayload {
+  version_number: number | null;
+  published_at: string | null;
+  sections: {
+    id: string;
+    title: string;
+    final_observation: string | null;
+    photos: { id: string; storage_path: string; caption: string | null }[];
+    repairs: {
+      id: string;
+      name: string;
+      description: string | null;
+      category: string | null;
+      quantity: number | null;
+      unit: string | null;
+    }[];
+  }[];
+}
+
+/** Informe de hallazgos del contratista: prioriza la versión publicada compartida al propietario (sin precios ni contactos). */
+export async function fetchContractorFindingsReport(
+  workOrderId: string,
+  inspectionId: string,
+): Promise<FindingsReport> {
+  const { data, error } = await supabase.rpc('contractor_published_findings_report', {
+    p_work_order_id: workOrderId,
+  });
+  if (error) throw error;
+  if (!data) return fetchFindingsReport(inspectionId);
+
+  const payload = data as unknown as PublishedContractorFindingsPayload;
+  const rawSections = Array.isArray(payload.sections) ? payload.sections : [];
+  const sections: FindingsSection[] = rawSections
+    .map((s, idx) => ({
+      id: s.id,
+      section_title: s.title,
+      sort_order: idx,
+      final_observation: s.final_observation ?? null,
+      fields: [],
+      photos: (s.photos ?? []).filter((p) => !!p.storage_path),
+    }))
+    .filter((s) => s.photos.length > 0 || !!s.final_observation);
+
+  const repairs: FindingsReport['repairs'] = rawSections.flatMap((s) =>
+    (s.repairs ?? []).map((r) => ({
+      id: r.id,
+      title_snapshot: r.name,
+      description_snapshot: r.description ?? null,
+      category_snapshot: r.category ?? null,
+      quantity: Number(r.quantity ?? 1),
+      unit: r.unit ?? 'u',
+      notes: null,
+    })),
+  );
+
+  return {
+    source: 'published',
+    version_number: payload.version_number ?? null,
+    published_at: payload.published_at ?? null,
+    sections,
+    repairs,
   };
 }
 
