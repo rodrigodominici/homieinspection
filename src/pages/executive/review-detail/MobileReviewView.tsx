@@ -1,4 +1,5 @@
 import { quotedAmount } from '@/lib/repair-pricing';
+import AdditionalQuotations from '@/modules/additional-quotations/AdditionalQuotations';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -194,6 +195,7 @@ export function MobileReviewView({
             </Card>
           );
         })}
+        <AdditionalQuotations inspectionId={inspection.id} />
       </div>
 
       {['approved', 'published', 'sent'].includes(inspection.status) && (

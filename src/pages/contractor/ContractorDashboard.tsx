@@ -9,6 +9,7 @@ import { fetchMyWorkOrders, type WorkOrderListRow } from '@/modules/work-orders/
 import { workOrderStatusLabel, workOrderStatusToneClass } from '@/lib/work-order-status';
 import { marketLabel } from '@/lib/markets';
 import { useAuth } from '@/contexts/AuthContext';
+import { ContractorAdditionalOrders } from '@/modules/additional-quotations/ContractorAdditionalOrders';
 
 const ACTIVE = new Set(['open', 'in_progress', 'rejected', 'in_review']);
 
@@ -99,6 +100,7 @@ export default function ContractorDashboard({ view = 'active' }: Props) {
           })}
         </div>
       )}
+      <ContractorAdditionalOrders view={view} />
     </ContractorLayout>
   );
 }

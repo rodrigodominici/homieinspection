@@ -337,6 +337,20 @@
       "when": 1796938261031,
       "tag": "0047_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797189685058,
+      "tag": "0048_independent_additional_quotations",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797190220409,
+      "tag": "0049_additional_work_revision_and_reassignment",
+      "breakpoints": true
     }
   ]
 }

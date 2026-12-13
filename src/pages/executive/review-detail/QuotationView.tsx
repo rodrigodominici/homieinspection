@@ -1,4 +1,5 @@
 import { PublishedVersionsTimeline } from './PublishedVersionsTimeline';
+import AdditionalQuotations from '@/modules/additional-quotations/AdditionalQuotations';
 import { Button } from '@/components/ui/button';
 import { FileText, Download, AlertTriangle, Tag, Pencil, Trash2, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -193,6 +194,7 @@ export function QuotationView({
       </div>
 
       {inspectionId && <PublishedVersionsTimeline inspectionId={inspectionId} />}
+      {inspectionId && <AdditionalQuotations inspectionId={inspectionId} />}
 
       <div className="flex justify-end gap-2 pt-2 border-t">
         <Button variant="outline" onClick={onGoToRepairs}>Volver a Reparaciones</Button>

@@ -120,6 +120,8 @@ export function FinalizeInspectionButton({
         title: 'No se pudo finalizar',
         description: msg.includes('not_authorized')
           ? 'No tienes permisos para finalizar esta inspección.'
+          : msg.includes('additional_work_pending')
+            ? 'Hay cotizaciones adicionales esperando respuesta o trabajos adicionales pendientes de aprobación.'
           : msg.includes('work_not_done')
             ? 'La orden de trabajo todavía no está terminada y aprobada.'
           : msg.includes('force_note_required')

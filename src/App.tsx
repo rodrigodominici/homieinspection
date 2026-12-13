@@ -58,6 +58,8 @@ const ExecutiveRepairCatalog = lazyWithRetry(() => import("./pages/executive/Exe
 
 // ── Lazy — Public ─────────────────────────────────────────────────────────────
 const OwnerReport = lazyWithRetry(() => import("./pages/public/OwnerReport"), "OwnerReport");
+const PublicAdditionalQuotation = lazyWithRetry(() => import('./modules/additional-quotations/PublicAdditionalQuotation'), 'PublicAdditionalQuotation');
+const ContractorAdditionalOrder = lazyWithRetry(() => import('./modules/additional-quotations/ContractorAdditionalOrders'), 'ContractorAdditionalOrder');
 const MarketingPhotoShare = lazyWithRetry(() => import("./pages/public/MarketingPhotoShare"), "MarketingPhotoShare");
 
 // ── Lazy — Comercial (solo lectura) ───────────────────────────────────────────
@@ -179,6 +181,7 @@ const App = () => (
               <Route path="/contratista/terminados" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorDashboard view="done" /></ProtectedRoute>} />
               <Route path="/contratista/perfil" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorProfile /></ProtectedRoute>} />
               <Route path="/contratista/orden/:id" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorWorkOrderDetail /></ProtectedRoute>} />
+              <Route path="/contratista/adicional/:id" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorAdditionalOrder /></ProtectedRoute>} />
               <Route path="/contratista/orden/:id/informe" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorFindingsReport /></ProtectedRoute>} />
               <Route path="/contratista/orden/:id/reparacion/:itemId" element={<ProtectedRoute allowedRoles={['contractor']}><ContractorItemDetail /></ProtectedRoute>} />
               <Route path="/comercial" element={<ProtectedRoute allowedRoles={['comercial']}><ComercialCheckOutList /></ProtectedRoute>} />
@@ -191,6 +194,7 @@ const App = () => (
               {/* Public routes */}
               <Route path="/fotos-comercializacion" element={<MarketingPhotoShare />} />
               <Route path="/reportes/:propertyId/:token" element={<OwnerReport />} />
+              <Route path="/cotizaciones-adicionales/:propertyId/:token" element={<PublicAdditionalQuotation />} />
 
               <Route path="/ayuda" element={<ProtectedRoute allowedRoles={['admin','executive','inspector','property_advisor','comercial','contractor','hunter']}><HelpCenter /></ProtectedRoute>} />
               <Route path="/ayuda/:slug" element={<ProtectedRoute allowedRoles={['admin','executive','inspector','property_advisor','comercial','contractor','hunter']}><HelpCenter /></ProtectedRoute>} />

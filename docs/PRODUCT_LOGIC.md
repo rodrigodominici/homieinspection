@@ -428,3 +428,7 @@ with grouping per day.
 | Optimistic mutations | Refetch-after-write | Optimistic + selective invalidation |
 | `inspection_photos.public_url` | Still on table (deprecated) | Drop after signed-URL flow validated |
 | `fecha_de_termino_real_de_contrato` | Single DB column for both inspection types | Rename / split per type |
+
+## Additional quotations (Chile)
+
+Additional quotations have isolated drafts, immutable published snapshots, version-specific owner decisions and work orders. Original report publication, tokens, inspection status and integration events are never reused. Registered providers see only their additional orders; external providers have no account, and Homie records their execution. Dedicated private evidence is scoped to the order and item. Open inspections cannot close over pending additional approval or work; previously finalized inspections remain finalized. Pending-price lines are excluded from totals, decisions and assignment.

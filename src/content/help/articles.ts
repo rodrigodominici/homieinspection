@@ -50,6 +50,16 @@ export const ROLE_MATRIX: { action: string; roles: Record<string, string> }[] = 
 
 export const HELP_ARTICLES: HelpArticle[] = [
   {
+    slug: 'cotizaciones-adicionales', topic: 'Cotizaciones', title: 'Cotizaciones adicionales y proveedores externos',
+    summary: 'Adicionales de Chile separados de la cotización original, con aprobación y trabajos propios.',
+    tags: ['adicional', 'cotización', 'proveedor externo', 'contratista', 'orden de trabajo', 'aprobación'],
+    markets: ['CL'], types: ['check_out', 'captacion'],
+    blocks: [
+      { kind: 'p', text: 'Después de publicar la cotización original, el ejecutivo asignado o un administrador puede crear adicionales desde Cotización. Cada adicional conserva su propio importe, versiones, enlace de aprobación y órdenes de trabajo. La original no se reemplaza.' },
+      { kind: 'list', items: ['Se pueden crear varios adicionales, incluso sobre una inspección finalizada, sin reabrirla.', 'Cada partida exige indicar propietario o inquilino. Las partidas Por cotizar no suman ni pueden aprobarse o asignarse.', 'El propietario responde mediante el enlace del adicional; el inquilino consulta únicamente su grupo.', 'Solo se asignan trabajos aprobados y sin otra OT. Para crear una OT debe estar definido que repara Homie.', 'Se puede seleccionar otro contratista registrado o un externo. El externo no necesita cuenta ni alta en el catálogo: Homie registra avance y evidencia y revisa el cierre.', 'Si todavía no tiene OT, preparar una nueva versión conserva lo anterior y exige una nueva respuesta. Con trabajos asignados, no se editan partidas terminadas.', 'Los adicionales pendientes se consideran antes de cerrar una inspección abierta. Borradores, rechazados y cancelados no bloquean.', 'No se reenvían hitos originales a HubSpot o Rent Manager al publicar un adicional.'] },
+    ],
+  },
+  {
     slug: 'que-crea-una-inspeccion', topic: 'HubSpot → HI', title: 'Qué crea una inspección en HI',
     summary: 'HI crea la inspección cuando un flujo de HubSpot le manda el negocio o contrato.',
     tags: ['trigger', 'flujo', 'workflow', 'entrada', 'intake', 'creación', 'no aparece'],

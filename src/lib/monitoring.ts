@@ -42,6 +42,8 @@ const SENSITIVE_PATH_PATTERNS: RegExp[] = [
   /^\/admin\/inspections\/[^/]+/,
   /^\/comercial\/check-out\//,
   /^\/reportes\//,
+  /^\/cotizaciones-adicionales\//,
+  /^\/contratista\/adicional\//,
   /^\/public\//,
   /^\/fotos-comercializacion/,
 ];

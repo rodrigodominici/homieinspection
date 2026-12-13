@@ -14,6 +14,343 @@ export type Database = {
   }
   public: {
     Tables: {
+      additional_quotation_documents: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          order_id: string
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          order_id: string
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          order_id?: string
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_quotation_documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_documents_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "additional_quotation_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      additional_quotation_revisions: {
+        Row: {
+          before_snapshot: NonNullable<Json>
+          created_at: string
+          created_by: string
+          decisions: Json | null
+          id: string
+          order_id: string
+          proposed_snapshot: NonNullable<Json>
+          reason: string
+          status: string
+          submitted_at: string | null
+          submitter_name: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          before_snapshot: NonNullable<Json>
+          created_at?: string
+          created_by: string
+          decisions?: Json | null
+          id?: string
+          order_id: string
+          proposed_snapshot: NonNullable<Json>
+          reason: string
+          status?: string
+          submitted_at?: string | null
+          submitter_name?: string | null
+          token?: string
+        }
+        Update: {
+          before_snapshot?: NonNullable<Json>
+          created_at?: string
+          created_by?: string
+          decisions?: Json | null
+          id?: string
+          order_id?: string
+          proposed_snapshot?: NonNullable<Json>
+          reason?: string
+          status?: string
+          submitted_at?: string | null
+          submitter_name?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_quotation_revisions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_revisions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "additional_quotation_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      additional_quotation_versions: {
+        Row: {
+          created_at: string
+          decisions: Json | null
+          draft_revision: number
+          id: string
+          owner_token: string
+          published_by: string
+          quotation_id: string
+          snapshot: NonNullable<Json>
+          submitted_at: string | null
+          submitter_name: string | null
+          tenant_token: string
+          version_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decisions?: Json | null
+          draft_revision: number
+          id?: string
+          owner_token?: string
+          published_by: string
+          quotation_id: string
+          snapshot: NonNullable<Json>
+          submitted_at?: string | null
+          submitter_name?: string | null
+          tenant_token?: string
+          version_number: number
+        }
+        Update: {
+          created_at?: string
+          decisions?: Json | null
+          draft_revision?: number
+          id?: string
+          owner_token?: string
+          published_by?: string
+          quotation_id?: string
+          snapshot?: NonNullable<Json>
+          submitted_at?: string | null
+          submitter_name?: string | null
+          tenant_token?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_quotation_versions_published_by_fkey"
+            columns: ["published_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_versions_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_additional_quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      additional_quotation_work_items: {
+        Row: {
+          actual_cost: number | null
+          comment: string | null
+          evidence: NonNullable<Json>
+          id: string
+          is_archived: boolean
+          line_id: string
+          order_id: string
+          quotation_id: string
+          snapshot: NonNullable<Json>
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actual_cost?: number | null
+          comment?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          is_archived?: boolean
+          line_id: string
+          order_id: string
+          quotation_id: string
+          snapshot: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          actual_cost?: number | null
+          comment?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          is_archived?: boolean
+          line_id?: string
+          order_id?: string
+          quotation_id?: string
+          snapshot?: NonNullable<Json>
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_quotation_work_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "additional_quotation_work_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_items_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_additional_quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_items_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      additional_quotation_work_orders: {
+        Row: {
+          accepted_by: string | null
+          assigned_at: string
+          assigned_by: string
+          contractor_id: string | null
+          effective_snapshot: Json | null
+          external_provider: Json | null
+          id: string
+          keys_note: string | null
+          keys_status: string | null
+          property_summary: NonNullable<Json>
+          provider_name: string
+          quotation_id: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          version_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_by?: string | null
+          assigned_at?: string
+          assigned_by: string
+          contractor_id?: string | null
+          effective_snapshot?: Json | null
+          external_provider?: Json | null
+          id?: string
+          keys_note?: string | null
+          keys_status?: string | null
+          property_summary: NonNullable<Json>
+          provider_name: string
+          quotation_id: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          version_id: string
+        }
+        Update: {
+          accepted_by?: string | null
+          assigned_at?: string
+          assigned_by?: string
+          contractor_id?: string | null
+          effective_snapshot?: Json | null
+          external_provider?: Json | null
+          id?: string
+          keys_note?: string | null
+          keys_status?: string | null
+          property_summary?: NonNullable<Json>
+          provider_name?: string
+          quotation_id?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_quotation_work_orders_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_orders_assigned_by_fkey"
+            columns: ["assigned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_orders_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_orders_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_additional_quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_orders_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "additional_quotation_work_orders_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "additional_quotation_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_error_log: {
         Row: {
           app_version: string | null
@@ -331,6 +668,89 @@ export type Database = {
           },
           {
             foreignKeyName: "hubspot_sync_log_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "inspections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inspection_additional_quotations: {
+        Row: {
+          contractor_id: string | null
+          created_at: string
+          created_by: string
+          discount_reason: string | null
+          discount_type: string
+          discount_value: number
+          draft_revision: number
+          external_provider: Json | null
+          id: string
+          inspection_id: string
+          lines: NonNullable<Json>
+          number: number
+          provider_kind: string | null
+          reason: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contractor_id?: string | null
+          created_at?: string
+          created_by: string
+          discount_reason?: string | null
+          discount_type?: string
+          discount_value?: number
+          draft_revision?: number
+          external_provider?: Json | null
+          id?: string
+          inspection_id: string
+          lines?: NonNullable<Json>
+          number: number
+          provider_kind?: string | null
+          reason: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          contractor_id?: string | null
+          created_at?: string
+          created_by?: string
+          discount_reason?: string | null
+          discount_type?: string
+          discount_value?: number
+          draft_revision?: number
+          external_provider?: Json | null
+          id?: string
+          inspection_id?: string
+          lines?: NonNullable<Json>
+          number?: number
+          provider_kind?: string | null
+          reason?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspection_additional_quotations_contractor_id_fkey"
+            columns: ["contractor_id"]
+            isOneToOne: false
+            referencedRelation: "contractors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspection_additional_quotations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspection_additional_quotations_inspection_id_fkey"
             columns: ["inspection_id"]
             isOneToOne: false
             referencedRelation: "inspections"
@@ -2764,6 +3184,96 @@ export type Database = {
       advisor_can_read_marketing_photo: {
         Args: { p_inspection_id: string }
         Returns: boolean
+      }
+      aq_assign: {
+        Args: {
+          p_contractor_id?: string
+          p_external?: Json
+          p_id: string
+          p_lines: string[]
+        }
+        Returns: string
+      }
+      aq_can_manage: { Args: { p_inspection_id: string }; Returns: boolean }
+      aq_can_work: { Args: { p_order_id: string }; Returns: boolean }
+      aq_cancel: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      aq_decide: {
+        Args: {
+          p_decisions: Json
+          p_name: string
+          p_property_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      aq_decide_original: {
+        Args: {
+          p_decisions: Json
+          p_name: string
+          p_property_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      aq_document: {
+        Args: { p_kind: string; p_order_id: string }
+        Returns: string
+      }
+      aq_evidence_access: {
+        Args: { p_path: string; p_write: boolean }
+        Returns: boolean
+      }
+      aq_order_action: {
+        Args: { p_action: string; p_data?: Json; p_order_id: string }
+        Returns: undefined
+      }
+      aq_public: {
+        Args: { p_property_id: string; p_token: string }
+        Returns: Json
+      }
+      aq_public_original: {
+        Args: { p_property_id: string; p_token: string }
+        Returns: Json
+      }
+      aq_publish: { Args: { p_id: string }; Returns: string }
+      aq_reassign: {
+        Args: {
+          p_contractor_id: string
+          p_external: Json
+          p_item_ids: string[]
+          p_order_id: string
+          p_reason: string
+        }
+        Returns: string
+      }
+      aq_revise: {
+        Args: {
+          p_item_id: string
+          p_order_id: string
+          p_reason: string
+          p_values: Json
+        }
+        Returns: string
+      }
+      aq_revision_decide: {
+        Args: {
+          p_decisions: Json
+          p_name: string
+          p_property_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      aq_revision_public: {
+        Args: { p_property_id: string; p_token: string }
+        Returns: Json
+      }
+      aq_save: {
+        Args: { p_data: Json; p_id: string; p_inspection_id: string }
+        Returns: string
       }
       assign_additional_work_order: {
         Args: {
