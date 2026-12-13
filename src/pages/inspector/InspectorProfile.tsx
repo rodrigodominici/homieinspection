@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useOfflineQueue } from '@/shared/hooks/useOfflineQueue';
 import { clearQueue } from '@/shared/lib/offline-queue';
 import { useAuth } from '@/contexts/AuthContext';
@@ -91,6 +92,8 @@ export default function InspectorProfile() {
             </CardContent>
           </Card>
         )}
+
+        <Button asChild variant="outline" className="w-full h-12 rounded-xl gap-2"><Link to="/ayuda">Centro de ayuda</Link></Button>
 
         <Button variant="outline" className="w-full h-12 rounded-xl gap-2" onClick={async () => {
           if (offline.total > 0 && !window.confirm(`Tienes ${offline.total} cambios o fotos sin subir. Si cierras sesión se perderán. ¿Cerrar sesión igual?`)) return;

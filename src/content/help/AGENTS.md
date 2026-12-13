@@ -1,0 +1,1 @@
+- Help HubSpot table is tested against property-map.ts. Why: docs must not drift.

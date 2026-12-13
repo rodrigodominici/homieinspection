@@ -12,7 +12,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { ClipboardList, CalendarClock, BookOpen, Building2, LogOut } from 'lucide-react';
+import { ClipboardList, CalendarClock, BookOpen, Building2, LogOut , LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MarketSwitcher from '@/components/MarketSwitcher';
 
@@ -21,6 +21,7 @@ const navItems = [
   { title: 'Inmuebles', url: '/executive/properties', icon: Building2 },
   { title: 'Agenda', url: '/executive/schedule', icon: CalendarClock },
   { title: 'Catálogo', url: '/executive/catalog', icon: BookOpen },
+  { title: 'Ayuda', url: '/ayuda', icon: LifeBuoy },
 ];
 
 function ExecutiveSidebar() {

@@ -25,6 +25,7 @@ export default function ComercialLayout({ children }: { children: React.ReactNod
         </Link>
         <div className="flex items-center gap-3">
           <MarketSwitcher />
+          <Link to="/ayuda" className="text-sm text-muted-foreground hover:text-foreground">Ayuda</Link>
           {profile && (
             <span className="text-tiny text-muted-foreground truncate max-w-[200px]">
               {profile.full_name}

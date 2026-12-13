@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LogOut, Building2 } from 'lucide-react';
@@ -45,6 +46,7 @@ export default function ContractorProfile() {
           </div>
         </CardContent>
       </Card>
+      <Button asChild variant="outline" className="w-full"><Link to="/ayuda">Centro de ayuda</Link></Button>
       <Button variant="outline" className="w-full" onClick={() => signOut()}>
         <LogOut className="h-4 w-4 mr-2" /> Cerrar sesión
       </Button>

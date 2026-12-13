@@ -12,7 +12,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { LayoutDashboard, ClipboardList, Users, Settings, LogOut, CalendarClock, Wrench, Plug, Activity, Building2 } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, Users, Settings, LogOut, CalendarClock, Wrench, Plug, Activity, Building2 , LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MarketSwitcher from '@/components/MarketSwitcher';
 
@@ -26,6 +26,7 @@ const navItems = [
   { title: 'Integraciones', url: '/admin/integrations', icon: Plug },
   { title: 'Monitoreo', url: '/admin/monitoring', icon: Activity },
   { title: 'Configuración', url: '/admin/settings', icon: Settings },
+  { title: 'Ayuda', url: '/ayuda', icon: LifeBuoy },
 ];
 
 function AdminSidebar() {

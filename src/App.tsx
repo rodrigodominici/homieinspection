@@ -20,6 +20,7 @@ const BackendStatusBanner = lazy(() => import("@/components/BackendStatusBanner"
 // ── Eager (tiny, needed immediately on every route) ──────────────────────────
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import HelpCenter from './pages/help/HelpCenter';
 import NotFound from "./pages/NotFound";
 
 // ── Lazy — Admin ─────────────────────────────────────────────────────────────
@@ -191,6 +192,8 @@ const App = () => (
               <Route path="/fotos-comercializacion" element={<MarketingPhotoShare />} />
               <Route path="/reportes/:propertyId/:token" element={<OwnerReport />} />
 
+              <Route path="/ayuda" element={<ProtectedRoute allowedRoles={['admin','executive','inspector','property_advisor','comercial','contractor','hunter']}><HelpCenter /></ProtectedRoute>} />
+              <Route path="/ayuda/:slug" element={<ProtectedRoute allowedRoles={['admin','executive','inspector','property_advisor','comercial','contractor','hunter']}><HelpCenter /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
