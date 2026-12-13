@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { useAuth } from '@/contexts/AuthContext';
+import { consumePendingOAuthReturn, oauthReturnPath, savePendingOAuthReturn } from '@/lib/oauth-return-path';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +19,8 @@ import { useToast } from '@/hooks/use-toast';
  */
 export default function Auth() {
   const { session, loading, signIn } = useAuth();
+  const [searchParams] = useSearchParams();
+  const nextPath = oauthReturnPath(searchParams.get('next'));
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,13 +35,17 @@ export default function Auth() {
     );
   }
 
-  if (session) return <Navigate to="/" replace />;
+  if (session) {
+    const target = nextPath !== '/' ? nextPath : (consumePendingOAuthReturn() ?? '/');
+    return <Navigate to={target} replace />;
+  }
 
   const handleGoogleSignIn = async () => {
     setSubmitting(true);
     try {
+      if (nextPath !== '/') savePendingOAuthReturn(nextPath);
       const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: window.location.origin,
+        redirect_uri: nextPath !== '/' ? new URL(nextPath, window.location.origin).href : window.location.origin,
         extraParams: {
           // Solo cuentas corporativas (Google Workspace), excluye Gmail personales.
           hd: '*',

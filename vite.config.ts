@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 // Build identity. Injected into the bundle and also emitted as `/version.json`
 // so a long-lived tab (or the installed PWA) can detect it is running a stale
@@ -39,6 +40,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    mcpPlugin(),
     mode === "development" && componentTagger(),
     versionFilePlugin(),
     // Offline app shell. Manifest stays in public/; registration lives only in
@@ -74,7 +76,7 @@ export default defineConfig(({ mode }) => ({
           {
             // HTML always from network first so online users get the new build.
             urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === "navigate" &&
-              !url.pathname.startsWith('/~oauth') && url.pathname !== '/version.json',
+              !url.pathname.startsWith('/~oauth') && !url.pathname.startsWith('/.lovable/oauth') && url.pathname !== '/version.json',
             handler: "NetworkFirst",
             options: { cacheName: "homie-pages", networkTimeoutSeconds: 4 },
           },

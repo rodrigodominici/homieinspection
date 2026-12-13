@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.1",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://qlbprsnnjbzfixjrvfuh.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "homie-inspection",
+      "version": "1.0.0",
+      "title": "Homie Inspection"
+    },
+    "tools": [
+      {
+        "name": "list_inspections",
+        "title": "Listar inspecciones",
+        "description": "Busca y filtra inspecciones de Homie Inspection (check-in, check-out, captación) por dirección, property_id, país (CL/MX), tipo o estado, respetando los permisos del usuario.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Texto a buscar en property_id, dirección o nombre del inmueble."
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "CL",
+                "MX"
+              ],
+              "description": "País / mercado: CL o MX."
+            },
+            "inspection_type": {
+              "type": "string",
+              "enum": [
+                "check_in",
+                "check_out",
+                "captacion"
+              ],
+              "description": "Tipo de inspección."
+            },
+            "status": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Estado de la inspección (ej. assigned, in_progress, pending_review, sent)."
+            },
+            "include_test": {
+              "type": "boolean",
+              "description": "Incluir inspecciones de prueba (is_test=true). Por defecto false."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Cantidad máxima de resultados (1 a 50, por defecto 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_inspection_detail",
+        "title": "Detalle de inspección",
+        "description": "Obtiene el detalle completo de una inspección (secciones, reparaciones y montos, referencias externas HubSpot/Rent Manager, órdenes de trabajo y revisiones finales) por inspection_id o property_id.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "inspection_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "UUID de la inspección en Homie Inspection."
+            },
+            "property_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Código property_id del inmueble (si no tenés inspection_id, trae la más reciente)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "diagnose_inspection_support",
+        "title": "Diagnóstico de soporte de inspección",
+        "description": "Diagnostica problemas operativos o preguntas de soporte («¿por qué no llegó esta inspección?», «¿se sincronizó con HubSpot o Rent Manager?», «¿a quién está asignada?») revisando inspecciones, eventos de entrada, logs de HubSpot, cola de Rent Manager y auditoría.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 150,
+              "description": "property_id, dirección, ID de negocio/contrato/ticket de HubSpot, referencia de Rent Manager o UUID de inspección."
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_work_orders",
+        "title": "Listar órdenes de trabajo y garantías",
+        "description": "Lista órdenes de trabajo (OT) de contratistas, su estado, contratista asignado y resultados de revisión final (cumple / no cumple y garantías).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "in_progress",
+                "in_review",
+                "approved",
+                "rejected",
+                "contractor_rejected"
+              ],
+              "description": "Filtrar por estado de la orden de trabajo."
+            },
+            "inspection_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filtrar por una inspección específica."
+            },
+            "only_non_compliant": {
+              "type": "boolean",
+              "description": "Si es true, devuelve solo OTs que tienen alguna partida en «No cumple» (garantía)."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Cantidad máxima de resultados (1 a 50, por defecto 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_help_articles",
+        "title": "Consultar reglas y Centro de ayuda",
+        "description": "Busca definiciones operativas de Homie Inspection (campos que viajan a HubSpot, roles y permisos, lógica de asignación, diferencias Chile vs México, Rent Manager y preguntas frecuentes) para responder dudas de soporte.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Palabras clave (ej. \"hubspot\", \"llaves\", \"roles\", \"garantía\", \"check-out\", \"rent manager\")."
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "CL",
+                "MX"
+              ],
+              "description": "Filtrar por país (CL o MX)."
+            },
+            "include_hubspot_fields": {
+              "type": "boolean",
+              "description": "Incluir la tabla completa de campos que HI escribe en HubSpot."
+            },
+            "include_role_matrix": {
+              "type": "boolean",
+              "description": "Incluir la matriz de roles y permisos."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
