@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.aq_guard_close() FROM PUBLIC,anon,authenticated;

@@ -351,6 +351,30 @@ export type Database = {
           },
         ]
       }
+      additional_work_effective_snapshots: {
+        Row: {
+          order_id: string
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          order_id: string
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          order_id?: string
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "additional_work_effective_snapshots_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "additional_quotation_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_error_log: {
         Row: {
           app_version: string | null
@@ -691,6 +715,7 @@ export type Database = {
           number: number
           provider_kind: string | null
           reason: string
+          request_id: string | null
           status: string
           title: string
           updated_at: string
@@ -711,6 +736,7 @@ export type Database = {
           number: number
           provider_kind?: string | null
           reason: string
+          request_id?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -730,6 +756,7 @@ export type Database = {
           number?: number
           provider_kind?: string | null
           reason?: string
+          request_id?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -3273,6 +3300,15 @@ export type Database = {
       }
       aq_save: {
         Args: { p_data: Json; p_id: string; p_inspection_id: string }
+        Returns: string
+      }
+      aq_save_once: {
+        Args: {
+          p_data: Json
+          p_id: string
+          p_inspection_id: string
+          p_request_id: string
+        }
         Returns: string
       }
       assign_additional_work_order: {

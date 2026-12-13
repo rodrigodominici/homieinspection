@@ -351,6 +351,41 @@
       "when": 1797190220409,
       "tag": "0049_additional_work_revision_and_reassignment",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797190336559,
+      "tag": "0050_additional_archived_work_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797190555237,
+      "tag": "0051_additional_trigger_execution_restricted",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797190639153,
+      "tag": "0052_additional_revision_internal_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797190709596,
+      "tag": "0053_additional_provider_override",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797190731035,
+      "tag": "0054_additional_draft_idempotency",
+      "breakpoints": true
     }
   ]
 }
