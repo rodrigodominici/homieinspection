@@ -386,6 +386,13 @@
       "when": 1797190731035,
       "tag": "0054_additional_draft_idempotency",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797190969422,
+      "tag": "0055_restrict_template_reads_to_approved_accounts",
+      "breakpoints": true
     }
   ]
 }
