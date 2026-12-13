@@ -17,10 +17,14 @@ Una página de soporte dentro de HI, con buscador, que explica cómo funciona to
 2. **Qué devuelve HI a HubSpot (HI → HubSpot)**: una tabla por país y tipo con el momento (agendar, coordinar llaves, enviar informe, publicar, cerrar), el campo de HubSpot y el valor. Incluye lo que hoy queda omitido a propósito (ej. captación MX sin campo definido).
 3. **Estados de cada inspección**: diagrama de las 4 etapas (inspección → revisión → presupuesto → compartir), los estados de la orden de trabajo y de la respuesta del propietario, y qué los mueve.
 4. **Asignación**: cómo se elige receptor, ejecutivo, contratista y Customer Success; qué pasa si HubSpot no manda el PA; quién puede reasignar.
-5. **Diferencias Chile / México**: aprobación por Homie en MX, cierre forzado, captaciones y fotos de comercialización.
-6. **Rent Manager**: qué avisos salen y cuándo, inspecciones de prueba.
-7. **Avisos y notificaciones**: Slack, correo, WhatsApp; qué no se envía en pruebas.
-8. **Preguntas frecuentes de soporte**: «no veo mi check-in», «la fecha no llegó a HubSpot», «una captación quedó como check-out», con qué revisar primero.
+5. **Roles y permisos**: una ficha por rol (admin, ejecutivo, receptor/PA, comercial, contratista, hunter) con qué ve, qué puede hacer y qué no, en qué países, cómo se le asignan inspecciones u órdenes, y cómo se da de alta (registro, aprobación del admin, asignación de rol y país).
+6. **Diferencias Chile / México**: aprobación por Homie en MX, cierre forzado, captaciones y fotos de comercialización.
+7. **Rent Manager**: qué avisos salen y cuándo, inspecciones de prueba.
+8. **Avisos y notificaciones**: Slack, correo, WhatsApp; qué no se envía en pruebas.
+9. **Glosario**: términos de HI (OT, captación, partida, pendiente de cotizar, informe publicado, etc.).
+10. **Preguntas frecuentes de soporte**: «no veo mi check-in», «la fecha no llegó a HubSpot», «una captación quedó como check-out», con qué revisar primero.
+
+- Una tabla resumen «quién hace qué» (roles × acciones) para buscar rápido.
 
 ## Cómo se arma el contenido
 
