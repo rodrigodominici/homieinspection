@@ -1,0 +1,1 @@
+- Contractor work-evidence market checks use a narrowly scoped, active/approved assignment helper instead of requiring direct inspection-row access. Why: private inspection rows otherwise hide repairs and silently prevent photo uploads.

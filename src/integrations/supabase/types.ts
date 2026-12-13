@@ -3331,6 +3331,10 @@ export type Database = {
         Args: { p_inspection_id: string }
         Returns: boolean
       }
+      contractor_can_read_work_evidence: {
+        Args: { p_inspection_id: string }
+        Returns: boolean
+      }
       contractor_inspection_summaries: {
         Args: { p_ids: string[] }
         Returns: {

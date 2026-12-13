@@ -9,7 +9,7 @@ import { Camera, Loader2, Save, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import ContractorLayout from './ContractorLayout';
 import SignedPhotoImg from '@/components/SignedPhotoImg';
-import { uploadInspectionPhotos } from '@/shared/lib/inspection-photos';
+import { photoUploadErrorLabel, uploadInspectionPhotos } from '@/shared/lib/inspection-photos';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   fetchWorkOrderDetail,
@@ -71,7 +71,8 @@ export default function ContractorItemDetail() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const editable = isWorkOrderEditable(orderStatus) && !item?.quotation_paused && !item?.is_archived;
+  const editable = !!item && isWorkOrderEditable(orderStatus) && !item.quotation_paused && !item.is_archived;
+  const canUpload = editable && !!item?.repair;
   const pendingAcceptance = isWorkOrderPendingAcceptance(orderStatus) && !!item && !item.is_archived;
   const before = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage === 'before'), [item]);
   const after = useMemo(() => (item?.photos ?? []).filter((p) => p.photo_stage !== 'before'), [item]);
@@ -113,7 +114,11 @@ export default function ContractorItemDetail() {
   };
 
   const handleUpload = async (files: FileList | null, stage: 'before' | 'after') => {
-    if (!files || files.length === 0 || !inspectionId || !item?.repair || !itemId) return;
+    if (!files || files.length === 0) return;
+    if (!inspectionId || !item?.repair || !itemId || !canUpload) {
+      toast.error('No se pudo cargar la reparación. Volvé a abrirla antes de subir fotos.');
+      return;
+    }
     setUploadingStage(stage);
     try {
       await uploadInspectionPhotos({
@@ -127,10 +132,11 @@ export default function ContractorItemDetail() {
         photoStage: stage,
       });
       toast.success('Fotos subidas');
-      await load(false);
-    } catch {
-      toast.error('No pudimos subir las fotos');
+    } catch (error) {
+      const message = photoUploadErrorLabel(error);
+      toast.error(message.title, { description: message.description });
     } finally {
+      await load(false);
       setUploadingStage(null);
     }
   };
@@ -148,7 +154,7 @@ export default function ContractorItemDetail() {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{stage === 'before' ? 'Antes' : 'Después'}</p>
-        {editable && (
+        {canUpload && (
           <Button
             variant="outline"
             size="sm"
@@ -187,6 +193,12 @@ export default function ContractorItemDetail() {
     >
       <Card>
         <CardContent className="p-4 space-y-2 text-sm">
+          {!item?.repair && (
+            <div className="space-y-2">
+              <p className="text-muted-foreground">No pudimos cargar los datos de esta reparación.</p>
+              <Button variant="outline" size="sm" onClick={() => void load(false)}>Volver a cargar</Button>
+            </div>
+          )}
           {item?.quotation_paused && <p className="text-sm font-medium text-muted-foreground">Partida pausada: cambios de cotización pendientes de aprobación.</p>}
           {item?.repair?.description_snapshot && (
             <p className="text-muted-foreground">{item.repair.description_snapshot}</p>
