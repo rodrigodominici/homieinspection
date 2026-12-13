@@ -68,6 +68,12 @@ async function resolveFor(insp: any, ref: any) {
     return { email: null, name: p.options[v] ?? String(v) };
   }
   const pipes = await getFinPipelines(src.pipelineLabel);
+  // MX check-outs are linked to the Finalizaciones ticket itself.
+  if (ref.external_object_type === 'ticket') {
+    const tk = await hs(`/crm/v3/objects/tickets/${id}?properties=hubspot_owner_id`);
+    const ownerId = tk.properties?.hubspot_owner_id;
+    return ownerId ? owner(String(ownerId)) : { email: null, name: null };
+  }
   const objType = ref.external_object_type === 'deal' ? 'deals' : ref.external_object_type_id;
   const a = await hs(`/crm/v3/objects/${objType}/${id}/associations/tickets`);
   const ids = (a.results ?? []).map((x: any) => x.id ?? x.toObjectId).filter(Boolean);

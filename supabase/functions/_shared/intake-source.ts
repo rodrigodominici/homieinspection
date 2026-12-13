@@ -57,11 +57,16 @@ export function buildReferenceSpec(
   // Captación (any market) or a deal-prefixed id is a HubSpot deal; otherwise a lease contract.
   const type = inspection?.inspection_type ?? body?.inspection_type;
   const market = String(inspection?.market ?? body?.market ?? '').trim().toLowerCase();
-  // Mexican check-outs come from Renta Continua deals, not lease contracts.
   const isMxCheckout = type === 'check_out' && ['mx', 'mexico', 'méxico'].includes(market);
+  // MX check-outs come from tickets of the "Finalizaciones" pipeline.
+  if (isMxCheckout) {
+    return {
+      provider: 'hubspot', external_object_type: 'ticket', external_object_type_id: '0-5',
+      external_object_id: id, extraMetadata: {},
+    };
+  }
   const isCaptacion = body?.inspection_type === 'captacion'
     || inspection?.inspection_type === 'captacion'
-    || isMxCheckout
     || /^hs_deal_/i.test(id);
   return {
     provider: 'hubspot',

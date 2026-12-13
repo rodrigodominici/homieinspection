@@ -29,5 +29,5 @@
 - Optional marketing photos: CL check-in uses section `marketing_photos_checkin` (type marketing_photos, no minimum) and work-order review uses photo_stage `marketing_work`; both stay out of owner reports, Slack, Hunter and Rent Manager. Why: only captación galleries feed listing channels.
 - Review screens list sections via `isReviewVisibleSection` (spaces plus read-only closing_operational/marketing_photos). Why: filtering to repairable spaces hid Otros Generales from executives and admins.
 - CL HubSpot updates send receptor/executive owner IDs by profile email (check-out and captación use different fields, see property-map.ts); unresolved omitted. Why: no double entry, no wrong owners.
-- HubSpot intake stores any captación, any MX check-out (or hs_deal_ id) as a deal reference (0-3); only CL check-outs use lease_contract. Why: those records live on deals; lease-contract refs returned 404 and blocked deal updates.
+- HubSpot refs: captación (or hs_deal_ id) → deal 0-3; MX check-out → Finalizaciones ticket 0-5 (hs_ticket_), skipped as sin_ticket_vinculado when missing; others → lease_contract. Why: wrong object types 404.
 - Customer Success: customer-success-sync resolves HubSpot labels at runtime.

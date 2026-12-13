@@ -284,6 +284,20 @@ export default function AdminIntegrationHubSpot() {
                     <td className="px-3 py-2">Deal — Publicaciones CL (<code>648473866</code>)</td>
                     <td className="px-3 py-2"><span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-medium">Activo</span></td>
                   </tr>
+                  <tr>
+                    <td className="px-3 py-2"><code>check_out</code> MX</td>
+                    <td className="px-3 py-2">Se coordina la visita</td>
+                    <td className="px-3 py-2"><code>fecha_de_devolucion_de_llaves</code></td>
+                    <td className="px-3 py-2">Ticket — Finalizaciones (<code>0-5</code>)</td>
+                    <td className="px-3 py-2"><span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-medium">Activo</span></td>
+                  </tr>
+                  <tr>
+                    <td className="px-3 py-2"><code>check_out</code> MX</td>
+                    <td className="px-3 py-2">Receptor envía inspección</td>
+                    <td className="px-3 py-2"><code>fecha_de_recepcion_del_checkout</code></td>
+                    <td className="px-3 py-2">Ticket — Finalizaciones (<code>0-5</code>) · sin ticket: omitido</td>
+                    <td className="px-3 py-2"><span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-medium">Activo</span></td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -291,7 +305,7 @@ export default function AdminIntegrationHubSpot() {
               El objeto destino se resuelve vía <code>inspection_external_references</code> según el{' '}
               <code>inspection_type</code> — el modelo de inspecciones permanece desacoplado de HubSpot.
               Prefijo de <code>external_object_id</code>: <code>hs_contrato_</code> para check_out y check_in,{' '}
-              <code>hs_deal_</code> para captación.
+              <code>hs_deal_</code> para captación, <code>hs_ticket_</code> para check-out MX.
             </p>
             <p className="text-xs text-muted-foreground">
               Transporte: PATCH directo a <code>https://api.hubapi.com</code> autenticado con el secreto{' '}

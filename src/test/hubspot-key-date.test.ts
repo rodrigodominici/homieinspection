@@ -18,7 +18,7 @@ describe('HubSpot key collection date destination', () => {
     expect(resolveHubSpotProperty('key_collection_date', 'check_out', 'MX')).toBe('fecha_de_devolucion_de_llaves');
   });
   it('sends the Mexican check-out received date to the deal field', () => {
-    expect(resolveHubSpotProperty('checkout_received', 'check_out', 'MX')).toBe('fecha_de_recepcion_del_checkout_cl');
+    expect(resolveHubSpotProperty('checkout_received', 'check_out', 'MX')).toBe('fecha_de_recepcion_del_checkout');
   });
 });
 import { resolveAssigneeProperties } from '../../supabase/functions/hubspot-update-inspection/property-map';

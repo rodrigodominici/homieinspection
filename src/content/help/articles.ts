@@ -25,7 +25,7 @@ export const HUBSPOT_OUTBOUND: { action: string; when: string; type: HelpType; m
   { action: 'key_collection_date', when: 'Se coordina la fecha de llaves', type: 'captacion', market: 'CL', field: 'fecha_recoleccion_llaves' },
   { action: 'key_collection_date', when: 'Se coordina la fecha de llaves', type: 'captacion', market: 'MX', field: 'fecha_de_visita_tecnica' },
   { action: 'checkout_received', when: 'El receptor envía el informe', type: 'check_out', market: 'CL', field: 'fecha_de_recepcion_del_checkout' },
-  { action: 'checkout_received', when: 'El receptor envía el informe', type: 'check_out', market: 'MX', field: 'fecha_de_recepcion_del_checkout_cl' },
+  { action: 'checkout_received', when: 'El receptor envía el informe', type: 'check_out', market: 'MX', field: 'fecha_de_recepcion_del_checkout' },
   { action: 'checkout_received', when: 'El receptor envía el informe', type: 'captacion', market: 'CL', field: 'fecha_de_recepcion_del_checkout_cl' },
   { action: 'checkout_received', when: 'El receptor envía el informe', type: 'captacion', market: 'MX', field: null },
   { action: 'checkin_completed', when: 'Se completa el check-in', type: 'check_in', market: 'CL', field: 'checkin_hi_completo' },
@@ -65,7 +65,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         'Si el aviso trae es_prueba, la inspección queda marcada como prueba.',
       ] },
       { kind: 'table', head: ['Tipo', 'País', 'Registro de HubSpot'], rows: [
-        ['Captación', 'CL y MX', 'Negocio'], ['Check-out', 'MX', 'Negocio'], ['Check-out', 'CL', 'Contrato de arriendo'], ['Check-in', 'CL', 'Según el aviso'],
+        ['Captación', 'CL y MX', 'Negocio'], ['Check-out', 'MX', 'Ticket (pipeline Finalizaciones)'], ['Check-out', 'CL', 'Contrato de arriendo'], ['Check-in', 'CL', 'Según el aviso'],
       ] },
       { kind: 'p', text: 'En captaciones de México, al crearse la inspección HI completa «Fecha de recepción de form» del negocio con la fecha de creación (hora de Ciudad de México), solo si estaba vacía.' },
       { kind: 'p', text: 'Si llega dos veces el mismo aviso, HI lo registra como duplicado y no crea otra inspección.' },

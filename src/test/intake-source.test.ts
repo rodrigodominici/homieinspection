@@ -72,9 +72,11 @@ describe('Chilean HubSpot captación reference', () => {
 });
 
 describe('Mexican check-out reference', () => {
-  it('stores MX check-outs as HubSpot deals', () => {
-    const spec = buildReferenceSpec('hubspot', '65839851779', { inspection_type: 'check_out', market: 'mexico' }, null);
-    expect(spec?.external_object_type_id).toBe('0-3');
+  it('stores MX check-outs as Finalizaciones tickets', () => {
+    const spec = buildReferenceSpec('hubspot', 'hs_ticket_123', { inspection_type: 'check_out', market: 'MX' }, null);
+    expect(spec?.external_object_type).toBe('ticket');
+    expect(spec?.external_object_type_id).toBe('0-5');
+    expect(spec?.external_object_id).toBe('hs_ticket_123');
   });
   it('keeps CL check-outs as lease contracts', () => {
     const spec = buildReferenceSpec('hubspot', '123', { inspection_type: 'check_out', market: 'chile' }, null);

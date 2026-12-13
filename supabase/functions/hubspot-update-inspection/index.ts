@@ -1,5 +1,5 @@
 import { isTestInspection } from '../_shared/test-inspection.ts';
-import { resolveHubSpotProperty, usesDealObject, resolveAssigneeProperties, type HubSpotAction } from './property-map.ts';
+import { resolveHubSpotProperty, usesDealObject, resolveObjectKind, resolveAssigneeProperties, type HubSpotAction } from './property-map.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import '../_shared/sandbox-guard.ts';
 // Outbound HubSpot sync for inspections.
@@ -33,6 +33,10 @@ function jsonResponse(body: unknown, status = 200) {
  */
 function deriveNumericId(raw: string | null | undefined, inspectionType: string | null | undefined): string | null {
   if (!raw) return null;
+  if (/^hs_ticket_/i.test(raw)) {
+    const t = raw.replace(/^hs_ticket_/i, '');
+    return /^\d+$/.test(t) ? t : null;
+  }
   const prefix = inspectionType === 'captacion' || inspectionType === 'check_out' && /^hs_deal_/i.test(raw) ? /^hs_deal_/i : /^hs_contrato_/i;
   const stripped = raw.replace(prefix, '');
   if (!/^\d+$/.test(stripped)) return null;
@@ -277,8 +281,10 @@ Deno.serve(async (req: Request) => {
   }
 
   // ── Resolve external reference (tipo depende de la inspección) ──
-  const isCaptacion = usesDealObject(inspection.inspection_type, inspection.market);
-  const externalObjectType = isCaptacion ? 'deal' : 'lease_contract';
+  const objectKind = resolveObjectKind(inspection.inspection_type, inspection.market);
+  const isCaptacion = objectKind === 'deal';
+  const isTicket = objectKind === 'ticket';
+  const externalObjectType = objectKind;
 
   const { data: ref, error: refErr } = await admin
     .from('inspection_external_references')
@@ -301,20 +307,21 @@ Deno.serve(async (req: Request) => {
     });
   }
   if (!ref) {
-    return logAndRespond(200, { ok: true, skipped: true, reason: 'no_active_external_reference' }, {
+    const reason = isTicket ? 'sin_ticket_vinculado' : 'no_active_external_reference';
+    return logAndRespond(200, { ok: true, skipped: true, reason }, {
       status: 'skipped',
       action,
       inspection_id: inspectionId,
       triggered_by: triggeredBy,
       event_time: eventTimeIso,
-      error_message: `no_active_external_reference:${externalObjectType}`,
+      error_message: isTicket ? 'sin ticket vinculado (check-out MX)' : `no_active_external_reference:${externalObjectType}`,
       retried_from_log_id: triggeredRetryFrom,
     });
   }
 
   const numericId = deriveNumericId(ref.external_object_id, inspection.inspection_type);
   const objectTypeId =
-    ref.external_object_type_id ?? (isCaptacion ? DEAL_OBJECT_TYPE_ID : DEFAULT_OBJECT_TYPE_ID);
+    ref.external_object_type_id ?? (isTicket ? '0-5' : isCaptacion ? DEAL_OBJECT_TYPE_ID : DEFAULT_OBJECT_TYPE_ID);
 
   if (!numericId) {
     return logAndRespond(400, { ok: false, error: 'invalid_external_object_id' }, {
@@ -346,7 +353,7 @@ Deno.serve(async (req: Request) => {
   }
   const assigneeProps = action === 'final_inspector' ? {} : await loadAssigneeProperties(admin, inspection);
   const requestPayload = { properties: { [propertyName]: hubspotDateValue, ...assigneeProps } };
-  const objectPathSegment = isCaptacion ? 'deals' : encodeURIComponent(objectTypeId);
+  const objectPathSegment = isTicket ? 'tickets' : isCaptacion ? 'deals' : encodeURIComponent(objectTypeId);
   const url = `${HUBSPOT_API_BASE}/crm/v3/objects/${objectPathSegment}/${encodeURIComponent(numericId)}`;
 
   let responseStatus: number | null = null;

@@ -7,7 +7,7 @@ import { getContractDateShortLabel, getPrimaryContactLabel, getKeyEventLabel } f
 import {
   MapPin, Building, Home, Landmark, CalendarClock, Navigation,
   Hash, MessageCircle, User, Phone, FileText, Warehouse, Car,
-  Mail, BedDouble, Bath, Wallet,
+  Mail, BedDouble, Bath, Wallet, ExternalLink,
 } from 'lucide-react';
 
 interface Props {
@@ -51,6 +51,10 @@ export default function PropertyBriefingCard({ inspection }: Props) {
   const parkingNumber = (snapshot?.parking_number as string) ?? null;
   const storageNumber = (snapshot?.storage_number as string) ?? null;
   const recipientEmail = (snapshot?.recipient_email as string) ?? null;
+  const ownerName = (snapshot?.owner_name as string) || null;
+  const ownerWhatsapp = (snapshot?.owner_whatsapp as string) || null;
+  const rawTicketUrl = (snapshot?.hubspot_ticket_url as string) || null;
+  const ticketUrl = rawTicketUrl && /^https:\/\/app\.hubspot\.com\//.test(rawTicketUrl) ? rawTicketUrl : null;
 
   const bedroomsRaw = snapshot?.bedrooms_count;
   const bedroomsCount = typeof bedroomsRaw === 'number' ? bedroomsRaw : null;
@@ -88,7 +92,7 @@ export default function PropertyBriefingCard({ inspection }: Props) {
   if (warrantyDeposit !== null) detailRows.push({ icon: Wallet, label: 'Garantía', value: formatMoney(warrantyDeposit, market) });
 
   const hasDates = !!(fechaLlaves || contractEndDate);
-  const hasContact = !!(tenantName || tenantWhatsapp || recipientEmail);
+  const hasContact = !!(tenantName || tenantWhatsapp || recipientEmail || ownerName || ownerWhatsapp || ticketUrl);
 
   return (
     <div className="space-y-3">
@@ -180,6 +184,29 @@ export default function PropertyBriefingCard({ inspection }: Props) {
               </div>
             )}
 
+            {(ownerName || ownerWhatsapp) && (
+              <div className="flex items-center gap-3 py-1">
+                <div className="h-9 w-9 rounded-xl bg-muted/60 flex items-center justify-center shrink-0">
+                  <User className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Propietario</p>
+                  <p className="text-body font-medium truncate">{ownerName ?? ownerWhatsapp}</p>
+                </div>
+                {ownerWhatsapp && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="WhatsApp propietario"
+                    className="h-9 w-9 rounded-xl text-[hsl(var(--status-good))]"
+                    onClick={() => window.open(getWhatsAppUrl(ownerWhatsapp, whatsappPropertyLabel({ address, property_name: inspection.property_name })), '_blank')}
+                  >
+                    <Phone className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            )}
+
             {recipientEmail && (
               <div className="flex items-center gap-3 py-1">
                 <div className="h-9 w-9 rounded-xl bg-muted/60 flex items-center justify-center shrink-0">
@@ -220,6 +247,17 @@ export default function PropertyBriefingCard({ inspection }: Props) {
                 </Button>
               )}
             </div>
+
+            {ticketUrl && (
+              <Button
+                variant="outline"
+                className="w-full h-11 rounded-xl gap-2"
+                onClick={() => window.open(ticketUrl, '_blank', 'noopener')}
+              >
+                <ExternalLink className="h-4 w-4" />
+                Ver ticket en HubSpot
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}

@@ -7,9 +7,15 @@ const defaultProperties = {
   final_inspector: 'inspector_operaciones_trabajos_finales_cl',
 } as const;
 
-/** Mexican check-outs live on deals (Renta Continua) instead of lease contracts. */
+/** Captaciones live on deals; MX check-outs on Finalizaciones tickets; the rest on lease contracts. */
 export function usesDealObject(inspectionType: string, market: string): boolean {
-  return inspectionType === 'captacion' || (inspectionType === 'check_out' && market === 'MX');
+  return inspectionType === 'captacion';
+}
+
+export type HubSpotObjectKind = 'ticket' | 'deal' | 'lease_contract';
+export function resolveObjectKind(inspectionType: string, market: string): HubSpotObjectKind {
+  if (inspectionType === 'check_out' && market === 'MX') return 'ticket';
+  return usesDealObject(inspectionType, market) ? 'deal' : 'lease_contract';
 }
 
 /** Returns null when the market has no HubSpot field defined for the action yet. */
@@ -17,7 +23,7 @@ export function resolveHubSpotProperty(action: HubSpotAction, inspectionType: st
   if (action === 'final_inspector' && !(inspectionType === 'check_out' && market === 'CL')) return null;
   if (inspectionType === 'check_out' && market === 'MX') {
     if (action === 'key_collection_date') return 'fecha_de_devolucion_de_llaves';
-    if (action === 'checkout_received') return 'fecha_de_recepcion_del_checkout_cl';
+    if (action === 'checkout_received') return 'fecha_de_recepcion_del_checkout';
   }
   // MX captación: on hold until the team defines the field; the intake owns fecha_de_recepcion_de_form.
   if (action === 'checkout_received' && inspectionType === 'captacion' && market === 'MX') return null;
