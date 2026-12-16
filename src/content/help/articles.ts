@@ -207,6 +207,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ['rescheduled', 'Al reprogramar la visita'],
         ['keys_collection_scheduled / keys_updated', 'Al coordinar o actualizar las llaves'],
         ['commercial_photos_ready', 'Con las fotos comerciales completas; incluye la disponibilidad, que define solo el receptor'],
+        ['availability_updated', 'Cuando un administrador corrige la disponibilidad; guarda el motivo. El ejecutivo no puede cambiarla'],
         ['submitted / report_published / owner_feedback', 'Envío, publicación y respuesta del propietario'],
         ['work_order_updated', 'Cambios en la orden de trabajo'],
         ['final_photos_ready', 'Con las fotos finales (manda la galería completa)'],

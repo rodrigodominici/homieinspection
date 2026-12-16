@@ -32,10 +32,9 @@ describe.skipIf(!local)('Rent Manager Part 3 isolated rules', () => {
     const { response } = await api('rpc/rm_save_visit_availability',{p_id:id,p_choice:'otro',p_visit_date:'2026-11-06'},inspector);
     expect(response.ok).toBe(false);
   });
-  it('nobody can move the availability after the receiver sets it', async () => {
+  it('receiver and executive cannot use the administrator correction', async () => {
     expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12'},inspector)).response.ok).toBe(false);
     expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12',p_reason:'Coordinación de ejemplo'},executive)).response.ok).toBe(false);
-    expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12'})).response.ok).toBe(false);
   });
   it('five calendar days produce November 11 and gate the photo event until completion', async () => {
     expect((await api('rpc/rm_save_visit_availability',{p_id:id,p_choice:'en_5_dias',p_visit_date:'2026-11-06'},inspector)).response.ok).toBe(true);

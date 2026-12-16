@@ -31,4 +31,4 @@
 - CL HubSpot updates send receptor/executive owner IDs by profile email (check-out and captación use different fields, see property-map.ts); unresolved omitted. Why: no double entry, no wrong owners.
 - HubSpot refs: captación (or hs_deal_ id) → deal 0-3; MX check-out → Finalizaciones ticket 0-5 (hs_ticket_), skipped as sin_ticket_vinculado when missing; others → lease_contract. Why: wrong object types 404.
 - Customer Success: customer-success-sync resolves HubSpot labels at runtime.
-- RM availability: receiver-only, no move RPC. Why: owner rule.
+- RM correction: admin only. Why: block executive edits.

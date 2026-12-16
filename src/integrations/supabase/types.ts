@@ -3674,6 +3674,10 @@ export type Database = {
         }
         Returns: string
       }
+      rm_move_availability: {
+        Args: { p_date: string; p_id: string; p_reason?: string }
+        Returns: undefined
+      }
       rm_require_actor: {
         Args: { p_id: string; p_kind: string }
         Returns: undefined
