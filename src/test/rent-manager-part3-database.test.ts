@@ -32,8 +32,10 @@ describe.skipIf(!local)('Rent Manager Part 3 isolated rules', () => {
     const { response } = await api('rpc/rm_save_visit_availability',{p_id:id,p_choice:'otro',p_visit_date:'2026-11-06'},inspector);
     expect(response.ok).toBe(false);
   });
-  it('does not let an inspector move executive availability', async () => {
+  it('nobody can move the availability after the receiver sets it', async () => {
     expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12'},inspector)).response.ok).toBe(false);
+    expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12',p_reason:'Coordinación de ejemplo'},executive)).response.ok).toBe(false);
+    expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12'})).response.ok).toBe(false);
   });
   it('five calendar days produce November 11 and gate the photo event until completion', async () => {
     expect((await api('rpc/rm_save_visit_availability',{p_id:id,p_choice:'en_5_dias',p_visit_date:'2026-11-06'},inspector)).response.ok).toBe(true);
@@ -42,12 +44,6 @@ describe.skipIf(!local)('Rent Manager Part 3 isolated rules', () => {
     await api(`inspection_sections?inspection_id=eq.${id}`,{status:'completed'},inspector,'PATCH');
     const events = (await api(`rent_manager_outbox?inspection_id=eq.${id}&event_type=eq.inspection.commercial_photos_ready`)).data;
     expect(events).toHaveLength(1); expect(events[0].payload.data).toMatchObject({disponibilidad:'en_5_dias',fecha_visita:'2026-11-06'}); expect(events[0].photo_objects).toHaveLength(10);
-  });
-  it('executive date move persists history and exact outgoing fields', async () => {
-    expect((await api('rpc/rm_move_availability',{p_id:id,p_date:'2026-11-12',p_reason:'Coordinación de ejemplo'},executive)).response.ok).toBe(true);
-    const events = (await api(`rent_manager_outbox?inspection_id=eq.${id}&event_type=eq.inspection.availability_updated`)).data;
-    expect(events[0].payload.data).toEqual({disponible_desde:'2026-11-12',motivo:'Coordinación de ejemplo'});
-    expect((await api(`rent_manager_availability_history?inspection_id=eq.${id}&order=created_at.desc`,undefined,executive)).data[0].available_from).toBe('2026-11-12');
   });
   it('key collection changes enqueue exact contract date', async () => {
     await api(`inspections?id=eq.${id}`,{property_overrides_json:{fecha_recoleccion_llaves:'2026-11-10'}},inspector,'PATCH');

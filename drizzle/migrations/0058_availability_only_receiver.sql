@@ -1,0 +1,1 @@
+DROP FUNCTION IF EXISTS public.rm_move_availability(uuid, date, text);

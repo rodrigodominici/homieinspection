@@ -407,6 +407,20 @@
       "when": 1797193124669,
       "tag": "0057_contractor_published_findings_and_warranty",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797438179000,
+      "tag": "0058_availability_only_receiver",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797438232116,
+      "tag": "0059_rm_test_advance_without_availability_move",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,7 @@
 - Test inspections use inspections.is_test (set only from optional es_prueba on rent_manager intake); Slack, email and HubSpot functions skip them, Rent Manager events still flow, admin metrics/lists exclude them, and admin-only admin-purge-inspections deletes rows atomically via purge_inspections before removing Storage files. Why: tests must not notify or leave residue.
 - RM delivery target comes from inspections.is_test (test→RENT_MANAGER_TEST_WEBHOOK_*, real→RENT_MANAGER_WEBHOOK_*, no cross fallback); admin test panel uses rm_test_advance+rm_test_replace_final_photos (one event), test-only. Why: staging and production must never mix.
 - Mexican captaciones are approved by Homie: publish_quotation_version marks owner feedback accepted and stores homie_approved in the snapshot, the owner link shows only the findings report (no budget tab, read-only), and finalize skips the work-done check when no work order exists. Why: MX continuous rent has no owner approval and repairs happen later.
-- MX captación checkout_received writes no field (logged skipped) until defined. Why: the intake owns fecha_de_recepcion_de_form.
+- MX captación checkout_received writes no field (skipped). Why: intake owns fecha_de_recepcion_de_form.
 - MX captación intake fills HubSpot deal fecha_de_recepcion_de_form from the HI creation date (Mexico City) only when empty, logging to hubspot_sync_log. Why: the RC maintenance pipeline measures form-to-visit time and manual values must not be overwritten.
 - List date filters use src/shared/lib/date-range-filter.ts (field: scheduled/created/keys, range, order) persisted per list in sessionStorage. Why: one rule for all lists.
 - Optional marketing photos: CL check-in uses section `marketing_photos_checkin` (type marketing_photos, no minimum) and work-order review uses photo_stage `marketing_work`; both stay out of owner reports, Slack, Hunter and Rent Manager. Why: only captación galleries feed listing channels.
@@ -31,3 +31,4 @@
 - CL HubSpot updates send receptor/executive owner IDs by profile email (check-out and captación use different fields, see property-map.ts); unresolved omitted. Why: no double entry, no wrong owners.
 - HubSpot refs: captación (or hs_deal_ id) → deal 0-3; MX check-out → Finalizaciones ticket 0-5 (hs_ticket_), skipped as sin_ticket_vinculado when missing; others → lease_contract. Why: wrong object types 404.
 - Customer Success: customer-success-sync resolves HubSpot labels at runtime.
+- RM availability: receiver-only, no move RPC. Why: owner rule.
