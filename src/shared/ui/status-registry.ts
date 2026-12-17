@@ -44,6 +44,7 @@ export const INSPECTION_STATUS: Record<InspectionStatus, StatusEntry> = {
   published:          { label: "En gestión de aprobación",   tone: "published" },
   accepted:           { label: "Aprobado",                   tone: "approved" },
   sent:               { label: "Finalizado",                 tone: "published" },
+  archived:           { label: "Archivado",                  tone: "neutral" },
 };
 
 

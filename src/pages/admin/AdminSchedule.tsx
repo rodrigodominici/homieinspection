@@ -74,6 +74,7 @@ export default function AdminSchedule() {
           supabase
             .from('inspections')
             .select(`${INSPECTION_LIST_COLUMNS}, inspector:profiles!inspections_inspector_id_fkey(full_name)`)
+            .neq('status', 'archived')
             .order('updated_at', { ascending: false }),
           supabase.from('profiles').select(PROFILE_LIST_COLUMNS).eq('is_active', true).order('full_name'),
         ]),

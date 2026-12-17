@@ -56,6 +56,8 @@ export type StageKey =
  * cases already counted via bucketOf).
  */
 export function stageOf(insp: Inspection): StageKey | null {
+  // Archived check-outs are out of every operational stage.
+  if (insp.status === "archived") return null;
   if (bucketOf(insp) === 0) return "unassigned";
   // Terminal operational close wins over the owner-feedback lifecycle.
   if (insp.status === "sent") return "finalized";

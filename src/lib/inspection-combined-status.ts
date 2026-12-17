@@ -21,7 +21,8 @@ export type CombinedStatusKey =
   | "accepted_by_owner"
   | "approved_pending_publish"
   | "approved_manual_close"
-  | "finalized";
+  | "finalized"
+  | "archived";
 
 export interface CombinedStatus {
   key: CombinedStatusKey;
@@ -53,6 +54,10 @@ export function getCombinedInspectionStatus(insp: Input): CombinedStatus {
       tone: "neutral",
       requiresExecutiveAction: false,
     };
+  }
+
+  if (insp.status === "archived") {
+    return { key: "archived", label: "Archivado", tone: "neutral", requiresExecutiveAction: false };
   }
 
   // Published reports: owner-feedback dimension takes over.

@@ -480,7 +480,14 @@ var HELP_ARTICLES = [
         ["Check-in", "CL", "Seg\xFAn el aviso"]
       ] },
       { kind: "p", text: "En captaciones de M\xE9xico, al crearse la inspecci\xF3n HI completa \xABFecha de recepci\xF3n de form\xBB del negocio con la fecha de creaci\xF3n (hora de Ciudad de M\xE9xico), solo si estaba vac\xEDa." },
-      { kind: "p", text: "Si llega dos veces el mismo aviso, HI lo registra como duplicado y no crea otra inspecci\xF3n." }
+      { kind: "p", text: "Si llega dos veces el mismo aviso, HI lo registra como duplicado y no crea otra inspecci\xF3n." },
+      { kind: "p", text: "Check-out de Chile cuando el arrendatario desiste: si en HubSpot se borra la Fecha T\xE9rmino Real del contrato, HI recibe un aviso de fecha borrada y act\xFAa seg\xFAn el avance del check-out:" },
+      { kind: "list", items: [
+        "Sin empezar (sin asignar, por coordinar o coordinada): queda Archivado con el motivo \xABArrendatario desisti\xF3: FTR eliminada en HubSpot\xBB. No se elimina; sale de la agenda y de los listados activos, y solo el administrador lo ve con el filtro de estado \xABArchivadas\xBB.",
+        "Ya empezado o terminado: no se archiva. El administrador ve el aviso \xABFecha T\xE9rmino Real eliminada en HubSpot\xBB en el detalle y una etiqueta en el listado, y puede marcarlo como revisado.",
+        "Si despu\xE9s llega una fecha nueva para ese contrato, el check-out archivado se reactiva con esa fecha (no se crea otro) y hay que coordinar la visita de nuevo; en los ya empezados el aviso se cierra solo.",
+        "Repetir el mismo aviso no cambia nada. Cada caso queda en Integraciones \u2192 HubSpot \u2192 Registro de entrada."
+      ] }
     ]
   },
   {

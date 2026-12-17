@@ -55,6 +55,12 @@ export const INSPECTION_LIST_COLUMNS = [
   'owner_feedback_status',
   'owner_feedback_last_submitted_at',
   'quien_repara',
+  'archived_at',
+  'archived_reason',
+  'archived_source',
+  'archived_previous_status',
+  'ftr_cleared_at',
+  'ftr_cleared_reviewed_at',
 ].join(', ');
 
 /**

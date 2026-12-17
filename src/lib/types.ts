@@ -12,7 +12,8 @@ export type InspectionStatus =
   | 'approved'
   | 'published'
   | 'accepted'
-  | 'sent';
+  | 'sent'
+  | 'archived';
 
 export type SectionStatus =
   | 'not_started'
@@ -94,6 +95,14 @@ export interface Contractor {
 
 export interface Inspection {
   id: string;
+  /** Archived check-outs (HubSpot cleared the contract end date) keep their previous status and reason. */
+  archived_at?: string | null;
+  archived_reason?: string | null;
+  archived_source?: string | null;
+  archived_previous_status?: string | null;
+  /** Set while HubSpot has the contract end date cleared on a started or finished check-out. */
+  ftr_cleared_at?: string | null;
+  ftr_cleared_reviewed_at?: string | null;
   source_event_id: string | null;
   template_id: string | null;
   hubspot_property_id: string | null;

@@ -1974,6 +1974,10 @@ export type Database = {
           address: string | null
           approved_at: string | null
           approved_by: string | null
+          archived_at: string | null
+          archived_previous_status: string | null
+          archived_reason: string | null
+          archived_source: string | null
           budget_completed_at: string | null
           completed_at: string | null
           contractor_id: string | null
@@ -1987,6 +1991,9 @@ export type Database = {
           executive_id: string | null
           fecha_devolucion_llave: string | null
           fecha_devolucion_llave_sync_status: string
+          ftr_cleared_at: string | null
+          ftr_cleared_reviewed_at: string | null
+          ftr_cleared_reviewed_by: string | null
           generated_structure_json: Json | null
           hubspot_property_id: string | null
           id: string
@@ -2027,6 +2034,10 @@ export type Database = {
           address?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          archived_at?: string | null
+          archived_previous_status?: string | null
+          archived_reason?: string | null
+          archived_source?: string | null
           budget_completed_at?: string | null
           completed_at?: string | null
           contractor_id?: string | null
@@ -2040,6 +2051,9 @@ export type Database = {
           executive_id?: string | null
           fecha_devolucion_llave?: string | null
           fecha_devolucion_llave_sync_status?: string
+          ftr_cleared_at?: string | null
+          ftr_cleared_reviewed_at?: string | null
+          ftr_cleared_reviewed_by?: string | null
           generated_structure_json?: Json | null
           hubspot_property_id?: string | null
           id?: string
@@ -2079,6 +2093,10 @@ export type Database = {
           address?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          archived_at?: string | null
+          archived_previous_status?: string | null
+          archived_reason?: string | null
+          archived_source?: string | null
           budget_completed_at?: string | null
           completed_at?: string | null
           contractor_id?: string | null
@@ -2092,6 +2110,9 @@ export type Database = {
           executive_id?: string | null
           fecha_devolucion_llave?: string | null
           fecha_devolucion_llave_sync_status?: string
+          ftr_cleared_at?: string | null
+          ftr_cleared_reviewed_at?: string | null
+          ftr_cleared_reviewed_by?: string | null
           generated_structure_json?: Json | null
           hubspot_property_id?: string | null
           id?: string
@@ -3204,6 +3225,7 @@ export type Database = {
     }
     Functions: {
       accept_work_order: { Args: { p_work_order_id: string }; Returns: Json }
+      ack_ftr_cleared: { Args: { p_id: string }; Returns: undefined }
       advisor_can_read_marketing_object: {
         Args: { p_bucket: string; p_path: string }
         Returns: boolean
@@ -3394,6 +3416,14 @@ export type Database = {
       finalize_inspection: {
         Args: { p_force?: boolean; p_inspection_id: string; p_note?: string }
         Returns: Json
+      }
+      ftr_archive_checkout: {
+        Args: { p_inspection_id: string }
+        Returns: string
+      }
+      ftr_restore_checkout: {
+        Args: { p_date: string; p_inspection_id: string }
+        Returns: string
       }
       get_advisor_performance: {
         Args: { p_market?: string }

@@ -79,6 +79,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
       ] },
       { kind: 'p', text: 'En captaciones de México, al crearse la inspección HI completa «Fecha de recepción de form» del negocio con la fecha de creación (hora de Ciudad de México), solo si estaba vacía.' },
       { kind: 'p', text: 'Si llega dos veces el mismo aviso, HI lo registra como duplicado y no crea otra inspección.' },
+      { kind: 'p', text: 'Check-out de Chile cuando el arrendatario desiste: si en HubSpot se borra la Fecha Término Real del contrato, HI recibe un aviso de fecha borrada y actúa según el avance del check-out:' },
+      { kind: 'list', items: [
+        'Sin empezar (sin asignar, por coordinar o coordinada): queda Archivado con el motivo «Arrendatario desistió: FTR eliminada en HubSpot». No se elimina; sale de la agenda y de los listados activos, y solo el administrador lo ve con el filtro de estado «Archivadas».',
+        'Ya empezado o terminado: no se archiva. El administrador ve el aviso «Fecha Término Real eliminada en HubSpot» en el detalle y una etiqueta en el listado, y puede marcarlo como revisado.',
+        'Si después llega una fecha nueva para ese contrato, el check-out archivado se reactiva con esa fecha (no se crea otro) y hay que coordinar la visita de nuevo; en los ya empezados el aviso se cierra solo.',
+        'Repetir el mismo aviso no cambia nada. Cada caso queda en Integraciones → HubSpot → Registro de entrada.',
+      ] },
     ],
   },
   {

@@ -174,6 +174,8 @@ export function priorityBucket(
   // IDs son la fuente de verdad. Un status legacy 'pending_assignment'
   // con ambos IDs asignados NO es "Sin asignar".
   // Check-in no lleva ejecutivo: basta el Property Advisor.
+  // Archivadas: fuera de la operación, nunca «Sin asignar».
+  if (insp.status === 'archived') return 5;
   const needsExecutive = insp.inspection_type !== 'check_in';
   const missingAssign = !insp.inspector_id || (needsExecutive && !insp.executive_id);
   if (missingAssign) return 0;
@@ -185,7 +187,7 @@ export function priorityBucket(
     return 4;
   }
 
-  const terminal = ['published', 'sent', 'approved'].includes(insp.status);
+  const terminal = ['published', 'sent', 'approved', 'archived'].includes(insp.status);
   if (terminal) return 5;
 
   if (

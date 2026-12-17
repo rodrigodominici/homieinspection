@@ -69,6 +69,7 @@ async function fetchDashboardInspections(): Promise<Inspection[]> {
     .from('inspections')
     .select(DASHBOARD_COLS)
     .eq('is_test', false)
+    .neq('status', 'archived')
     .order('updated_at', { ascending: false })
     .limit(300);
   if (error) throw error;

@@ -1,3 +1,4 @@
+import { ftrNoticeOpen } from '@/lib/checkout-ftr-notice';
 import { triggerAssigneesSync } from '@/lib/hubspot-sync';
 import { useEffect, useState, useMemo } from 'react';
 import { applyDateFilter, useDateFilter } from '@/shared/lib/date-range-filter';
@@ -66,6 +67,7 @@ const STATUS_OPTIONS = [
   { value: 'published', label: 'En gestión de aprobación (publicada)' },
   { value: 'accepted', label: 'Aprobado' },
   { value: 'sent', label: 'Finalizado' },
+  { value: 'archived', label: 'Archivadas' },
 ];
 
 const SORT_OPTIONS = [
@@ -333,11 +335,13 @@ export default function AdminInspections() {
     () =>
       allInspections.filter((i) => {
         if (!showTests && (i as any).is_test) return false;
+        // Archivadas: fuera de contadores y listados salvo que se pida ese estado.
+        if ((i.status === 'archived') !== (statusFilter === 'archived')) return false;
         if (marketFilter !== 'all' && normalizeMarket(i.market) !== marketFilter) return false;
         if (types.length > 0 && !types.includes(normalizeInspectionType(i.inspection_type))) return false;
         return true;
       }),
-    [allInspections, marketFilter, types, showTests],
+    [allInspections, marketFilter, types, showTests, statusFilter],
   );
   const inspectors = adminData?.inspectors ?? EMPTY_PROFILES;
   const executives = adminData?.executives ?? EMPTY_PROFILES;
@@ -843,7 +847,7 @@ export default function AdminInspections() {
                         return (
                           <TableRow key={insp.id} className="cursor-pointer [&>td]:py-3">
                             <TableCell className="max-w-[220px]">
-                              <div className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}</div>
+                              <div className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}{ftrNoticeOpen(insp) && <Badge variant="outline" className="ml-2 align-middle text-[10px] border-destructive text-destructive">FTR BORRADA EN HUBSPOT</Badge>}</div>
                               {insp.address && (
                                 <div className="text-tiny text-muted-foreground truncate">{insp.address}</div>
                               )}
@@ -931,7 +935,7 @@ export default function AdminInspections() {
                               })()}
                             </div>
 
-                            <p className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}</p>
+                            <p className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}{ftrNoticeOpen(insp) && <Badge variant="outline" className="ml-2 align-middle text-[10px] border-destructive text-destructive">FTR BORRADA EN HUBSPOT</Badge>}</p>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                               <MapPin className="h-3 w-3 shrink-0" />
                               <span className="truncate">{insp.address ?? 'Sin dirección'}</span>
@@ -1047,7 +1051,7 @@ export default function AdminInspections() {
                             <InspectionStatusBadge status={insp.status} />
                             {insp.quien_repara && <QuienReparaChip value={insp.quien_repara} />}
                           </div>
-                          <p className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}</p>
+                          <p className="font-medium truncate">{insp.property_name ?? insp.property_id}{(insp as any).is_test && <Badge variant="outline" className="ml-2 align-middle text-[10px]">PRUEBA</Badge>}{ftrNoticeOpen(insp) && <Badge variant="outline" className="ml-2 align-middle text-[10px] border-destructive text-destructive">FTR BORRADA EN HUBSPOT</Badge>}</p>
                           <p className="text-caption text-muted-foreground truncate">{insp.address}</p>
                           <p className="text-tiny text-muted-foreground">
                             Receptor: {insp.inspectorName ?? '—'} · Ejecutivo: {insp.executiveName ?? '—'}

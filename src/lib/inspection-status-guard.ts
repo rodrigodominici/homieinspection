@@ -30,6 +30,7 @@ const READ_ONLY_STATUSES = new Set([
   'approved',
   'published',
   'sent',
+  'archived',
 ]);
 
 /**

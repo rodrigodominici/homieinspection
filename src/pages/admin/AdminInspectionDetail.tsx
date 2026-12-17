@@ -1,3 +1,4 @@
+import { CheckoutFtrNotice } from '@/components/admin/CheckoutFtrNotice';
 import { purgeInspections } from '@/lib/purge-inspections';
 import { quotedAmount, contractorAmount, repairUpdate } from '@/lib/repair-pricing';
 import { RepairCatalogSheet } from '@/modules/review/components/RepairCatalogSheet';
@@ -824,6 +825,7 @@ export default function AdminInspectionDetail() {
           </div>
           <InspectionStatusBadge status={inspection.status} />
         </div>
+        <CheckoutFtrNotice inspection={inspection} onChanged={fetchAll} />
         <HubSpotDealLink inspectionId={inspection.id} />
         <RentManagerVisitControls inspectionId={inspection.id} mode="executive" />
         {(inspection as any).is_test && <RentManagerTestPanel inspectionId={inspection.id} />}
