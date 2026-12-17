@@ -33,15 +33,22 @@
 
 9. **Centro de ayuda y Claude.** Artículo de HubSpot → HI actualizado, y las consultas de Claude muestran "Archivado" con su motivo.
 
+## Ajustes acordados
+- **Pendientes de asignación:** hoy la actualización normal de fecha ignora los check-outs en "pendiente de asignación". Se corrige: también reciben el cambio de fecha.
+- **Reactivación con la misma fecha:** un archivado por este motivo se reactiva aunque la fecha nueva sea igual a la anterior; la comprobación de "fecha sin cambios" va después.
+- **Aviso en check-outs empezados:** si vuelve a llegar una fecha, se actualiza donde hoy se permite y el aviso se cierra solo. Si después la borran otra vez, el aviso aparece de nuevo aunque el anterior estuviera revisado.
+- **Ciclo repetible:** archivar → reactivar → archivar de nuevo funciona las veces que haga falta, y cada vuelta queda registrada.
+- **Archivado que no corresponde reactivar:** si el contrato tiene un check-out archivado por otro motivo, se registra como omitido y termina ahí. No se sigue buscando por inmueble.
+
+## Decisiones
+- El flujo de HubSpot lo configuran ustedes: al terminar entrego dirección, cuerpo exacto y respuestas posibles.
+- La fecha de llaves en HubSpot no se borra.
+- El ejecutivo no ve los archivados; solo el administrador.
+
 ## Fuera de alcance
 - Captación, check-in y México: sin cambios.
-- La actualización normal de fecha (cuando el check-out no está archivado) sigue igual que hoy.
 - No se agrega archivado manual.
-
-## Para decidir
-- **Flujo de HubSpot:** alguien tiene que configurar el flujo que manda `clear_date` cuando se borra la Fecha Término Real. Te paso el cuerpo exacto y la dirección.
-- **Fecha de llaves en HubSpot:** hoy quedaría la fecha vieja en el contrato. Opcional: borrarla al archivar.
-- **Ejecutivo:** propongo que no vea los archivados; solo el administrador.
+- No se procesa ningún contrato real.
 
 ## Pruebas
 Con check-outs ficticios de Chile marcados como prueba, llamando a la función real:
@@ -54,12 +61,20 @@ Con check-outs ficticios de Chile marcados como prueba, llamando a la función r
 7. Fecha nueva sobre uno archivado con otro origen → no se reactiva.
 8. `clear_date` para México, captación y check-in → omitido, sin cambios.
 9. Receptor con el check-out archivado → no lo ve y no puede escribir ni enviarlo.
-10. Pruebas automáticas de las reglas (qué estados se archivan, cuándo se reactiva) y verificación en pantalla como administrador, ejecutivo y receptor. Al terminar borro los datos ficticios.
+10. Check-out en pendiente de asignación → recibe el cambio de fecha normal.
+11. Archivado + fecha nueva igual a la anterior → se reactiva igual.
+12. Empezado con aviso + fecha nueva → fecha actualizada (si el estado lo permite) y aviso cerrado; nuevo borrado tras "revisado" → aviso otra vez.
+13. Archivar → reactivar → archivar de nuevo → funciona y queda registrado cada paso.
+14. Contrato con archivado de otro origen + otro check-out activo del mismo inmueble → omitido, el otro no cambia.
+15. Los ficticios van marcados como prueba: compruebo que no haya ningún envío a HubSpot ni aviso de Slack asociado, y borro solo lo que creé.
+16. Pruebas automáticas de las reglas (qué estados se archivan, cuándo se reactiva) y verificación en pantalla como administrador, ejecutivo y receptor.
+
+Al terminar entrego el resultado de cada prueba y la lista de funciones desplegadas.
 
 ## Detalles técnicos
 - Migración: agregar `archived` al CHECK de `inspections.status`; columnas `archived_at`, `archived_reason`, `archived_source` (`hubspot_ftr_cleared`), `archived_previous_status`, `ftr_cleared_at`, `ftr_cleared_reviewed_at`, `ftr_cleared_reviewed_by`.
 - Dos funciones de base transaccionales con bloqueo de fila, solo para service_role: `archive_checkout_ftr_cleared(p_inspection_id)` y `reactivate_checkout_ftr(p_inspection_id, p_date)`. Devuelven el resultado (`archived`, `flagged`, `already_archived`, `already_flagged`, `reactivated`, `not_eligible`). RPC `ack_ftr_cleared(p_id)` solo admin.
-- `hubspot-checkout-date-sync/index.ts`: validar con Zod; rama `clear_date`; resolver inspección por `inspection_external_references` (provider hubspot, tipo lease_contract, id con y sin prefijo `hs_contrato_`, porque hay 13 referencias antiguas sin prefijo) restringida a `check_out` + `CL`; en la rama de fecha, si viene `external_object_id` y hay un archivado con `archived_source = 'hubspot_ftr_cleared'`, reactivar antes de la búsqueda actual por `property_id`. Eventos nuevos: `checkout_date_cleared` y `checkout_reactivated`.
+- `hubspot-checkout-date-sync/index.ts`: validar con Zod; rama `clear_date`; resolver inspección por `inspection_external_references` (provider hubspot, tipo lease_contract, id con y sin prefijo `hs_contrato_`, porque hay 13 referencias antiguas sin prefijo) restringida a `check_out` + `CL`; en la rama de fecha, si viene `external_object_id` y hay un archivado con `archived_source = 'hubspot_ftr_cleared'`, reactivar antes de la búsqueda actual por `property_id`. `UPDATABLE_STATUSES` suma `pending_assignment`. Orden de la rama de fecha: (1) archivado por HubSpot → reactivar sin mirar `date_unchanged`; (2) archivado de otro origen → omitido y fin; (3) búsqueda actual; al actualizar o confirmar fecha se limpia `ftr_cleared_at`. Un nuevo `clear_date` vuelve a fijar `ftr_cleared_at` y borra `ftr_cleared_reviewed_*`. Eventos nuevos: `checkout_date_cleared` y `checkout_reactivated`.
 - Reglas puras en `_shared/checkout-ftr.ts` (estados sin empezar, decisión archivar/avisar/reactivar) con test en `src/test`.
 - Front: `status-registry.ts` (etiqueta y color), `inspection-buckets.ts`, `inspection-combined-status.ts`, `inspector-operational.ts`, `inspection-status-guard.ts` (nunca auto-transicionar desde `archived`), `inspection-stalled.ts`, `AdminInspections.tsx` (excluir por defecto + filtro), `AdminInspectionDetail.tsx` (cartel de archivado y cartel de FTR borrada), `ExecutiveReviewQueue.tsx`, pantallas del receptor, agendas (ya excluyen `archived`), métricas del panel.
 - Políticas: receptor y ejecutivo no leen ni actualizan inspecciones `archived`; la cola sin conexión descarta escrituras rechazadas con mensaje claro.
