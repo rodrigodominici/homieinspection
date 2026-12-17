@@ -253,7 +253,14 @@ Deno.serve(async (req: Request) => {
     const { data: prof } = wo?.final_inspector_id
       ? await admin.from('profiles').select('email').eq('id', wo.final_inspector_id).maybeSingle()
       : { data: null };
-    hubspotDateValue = await resolveOwner(HUBSPOT_PRIVATE_APP_TOKEN, prof?.email ?? null);
+    try {
+      hubspotDateValue = await resolveOwner(HUBSPOT_PRIVATE_APP_TOKEN, prof?.email ?? null);
+    } catch (err) {
+      return logAndRespond(502, { ok: false, error: 'owners_lookup_failed' }, {
+        status: 'error', action, inspection_id: inspectionId, triggered_by: triggeredBy,
+        error_message: (err as Error).message, retried_from_log_id: triggeredRetryFrom,
+      });
+    }
     eventTimeIso = new Date().toISOString();
     if (!hubspotDateValue) {
       return logAndRespond(200, { ok: true, skipped: true, reason: 'final_inspector_owner_not_found' }, {
@@ -362,7 +369,23 @@ Deno.serve(async (req: Request) => {
       retried_from_log_id: triggeredRetryFrom,
     });
   }
-  const assigneeProps = action === 'final_inspector' ? {} : await loadAssigneeProperties(admin, HUBSPOT_PRIVATE_APP_TOKEN, inspection);
+  let assigneeProps: Record<string, string> = {};
+  if (action !== 'final_inspector') {
+    try {
+      assigneeProps = await loadAssigneeProperties(admin, HUBSPOT_PRIVATE_APP_TOKEN, inspection);
+    } catch (err) {
+      // Dated notices still travel without owners; the assignment notice has nothing else to send.
+      if (action === 'assignees') {
+        return logAndRespond(502, { ok: false, error: 'owners_lookup_failed' }, {
+          status: 'error', action, inspection_id: inspectionId, external_reference_id: ref.id,
+          hubspot_object_type_id: objectTypeId, hubspot_object_id: numericId,
+          triggered_by: triggeredBy, event_time: eventTimeIso,
+          error_message: (err as Error).message, retried_from_log_id: triggeredRetryFrom,
+        });
+      }
+      console.warn('[hubspot-update-inspection] owners lookup failed; sending without owners', err);
+    }
+  }
   if (action === 'assignees' && Object.keys(assigneeProps).length === 0) {
     return logAndRespond(200, { ok: true, skipped: true, reason: 'assignee_owner_not_found' }, {
       status: 'skipped', action, inspection_id: inspectionId, external_reference_id: ref.id,

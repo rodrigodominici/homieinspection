@@ -25,16 +25,23 @@ export function resolveAssigneeProperties(
   return out;
 }
 
+/** Returns null only when HubSpot has no user with that email; lookup failures throw so callers can log a retryable error. */
 export async function resolveOwnerIdByEmail(token: string | undefined, email: string | null): Promise<string | null> {
   if (!email || !token) return null;
+  let res: Response;
   try {
-    const res = await fetch(`${HUBSPOT_API_BASE}/crm/v3/owners?email=${encodeURIComponent(email)}&limit=1`, {
+    res = await fetch(`${HUBSPOT_API_BASE}/crm/v3/owners?email=${encodeURIComponent(email)}&limit=1`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!res.ok) return null;
-    const body = await res.json();
-    return body?.results?.[0]?.id ? String(body.results[0].id) : null;
-  } catch { return null; }
+  } catch (err) {
+    throw new Error(`request_failed: owners_lookup (${(err as Error).message})`);
+  }
+  if (!res.ok) {
+    await res.text().catch(() => '');
+    throw new Error(`request_failed: owners_lookup_${res.status}`);
+  }
+  const body = await res.json();
+  return body?.results?.[0]?.id ? String(body.results[0].id) : null;
 }
 
 /** Resolves HI receptor/executive emails to HubSpot owner IDs and maps them to the right fields. */

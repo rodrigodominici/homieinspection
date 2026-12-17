@@ -496,23 +496,32 @@ async function syncClCaptacionAssignees(supabase: any, inspectionId: string, dea
   if (!insp.inspector_id && !insp.executive_id) return;
   const numericId = dealId.replace(/\D/g, '');
   if (!numericId) return;
-  const properties = await loadAssigneeProperties(supabase, token, insp);
   const base = { inspection_id: inspectionId, action: 'assignees', hubspot_object_type_id: '0-3', hubspot_object_id: numericId, event_time: new Date().toISOString() };
-  if (Object.keys(properties).length === 0) {
-    await supabase.from('hubspot_sync_log').insert({ ...base, status: 'skipped', error_message: 'assignee_owner_not_found: receptor y ejecutivo sin usuario de HubSpot con ese correo' });
-    return;
+  let payload: { properties: Record<string, string> } | null = null;
+  try {
+    const properties = await loadAssigneeProperties(supabase, token, insp);
+    if (Object.keys(properties).length === 0) {
+      await supabase.from('hubspot_sync_log').insert({ ...base, status: 'skipped', error_message: 'assignee_owner_not_found: receptor y ejecutivo sin usuario de HubSpot con ese correo' });
+      return;
+    }
+    payload = { properties };
+    const res = await fetch(`https://api.hubapi.com/crm/v3/objects/deals/${numericId}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const text = await res.text();
+    let parsed: unknown = text;
+    try { parsed = text ? JSON.parse(text) : null; } catch { /* keep text */ }
+    await supabase.from('hubspot_sync_log').insert({
+      ...base, request_payload: payload, response_status: res.status, response_body: parsed,
+      status: res.ok ? 'success' : 'error', error_message: res.ok ? null : `hubspot_patch_failed_${res.status}`,
+    });
+  } catch (err) {
+    const message = (err as Error).message ?? 'unknown';
+    await supabase.from('hubspot_sync_log').insert({
+      ...base, request_payload: payload, status: 'error',
+      error_message: message.startsWith('request_failed') ? message : `request_failed: ${message}`,
+    });
   }
-  const payload = { properties };
-  const res = await fetch(`https://api.hubapi.com/crm/v3/objects/deals/${numericId}`, {
-    method: 'PATCH',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const text = await res.text();
-  let parsed: unknown = text;
-  try { parsed = text ? JSON.parse(text) : null; } catch { /* keep text */ }
-  await supabase.from('hubspot_sync_log').insert({
-    ...base, request_payload: payload, response_status: res.status, response_body: parsed,
-    status: res.ok ? 'success' : 'error', error_message: res.ok ? null : `hubspot_patch_failed_${res.status}`,
-  });
 }
