@@ -10,10 +10,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
-  ChevronRight, MapPin, Loader2, Send, CheckCircle2, Camera, ClipboardList, ThumbsUp, XCircle, KeyRound,
+  ChevronRight, MapPin, Loader2, Send, CheckCircle2, Camera, ThumbsUp, XCircle, KeyRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ContractorLayout from './ContractorLayout';
+import ContractorLinePrice from './ContractorLinePrice';
+import ContractorFindingsContent, { withoutContactFields } from './ContractorFindingsContent';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { MoneyDisplay } from '@/shared/ui/MoneyDisplay';
+import { contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
 import WorkOrderProposals from '@/components/work-orders/WorkOrderProposals';
 import SignaturePad from '@/components/SignaturePad';
 import {
@@ -22,6 +27,8 @@ import {
   rejectWorkOrderByContractor,
   submitWorkOrder,
   itemNeedsWarrantyPhotos,
+  fetchContractorFindingsReport,
+  type FindingsReport,
   type WorkOrderDetail,
 } from '@/modules/work-orders/api/work-orders.service';
 import {
@@ -49,6 +56,9 @@ export default function ContractorWorkOrderDetail() {
   const [lockNumber, setLockNumber] = useState('');
   const [lockCode, setLockCode] = useState('');
   const [signing, setSigning] = useState(false);
+  const [findings, setFindings] = useState<FindingsReport | null>(null);
+  const [findingsFailed, setFindingsFailed] = useState(false);
+  const [openBlocks, setOpenBlocks] = useState<string[] | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -66,6 +76,16 @@ export default function ContractorWorkOrderDetail() {
   }, [id]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const inspectionId = detail?.order.inspection_id;
+  useEffect(() => {
+    if (!id || !inspectionId) return;
+    let cancelled = false;
+    fetchContractorFindingsReport(id, inspectionId)
+      .then((r) => { if (!cancelled) setFindings(withoutContactFields(r)); })
+      .catch(() => { if (!cancelled) setFindingsFailed(true); });
+    return () => { cancelled = true; };
+  }, [id, inspectionId]);
 
   const items = detail?.items ?? [];
   const resolved = items.filter((i) => i.status === 'done' || i.status === 'not_done');
@@ -145,14 +165,10 @@ export default function ContractorWorkOrderDetail() {
     );
   }
 
-  const approvedTotal = items.reduce((sum, it) => {
-    const r = it.repair;
-    if (!r || r.is_pending_quote) return sum;
-    return sum + Number(r.contractor_unit_price ?? 0) * Number(r.quantity ?? 0);
-  }, 0);
-  const currency = detail?.inspection?.market === 'MX' ? 'MXN' : 'CLP';
-  const formatTotal = (n: number) =>
-    new Intl.NumberFormat(currency === 'MXN' ? 'es-MX' : 'es-CL', { style: 'currency', currency, maximumFractionDigits: currency === 'CLP' ? 0 : 2 }).format(n);
+  const market = detail?.inspection?.market ?? 'CL';
+  const approvedTotal = contractorOrderTotal(items.map((it) => it.repair));
+  // Before accepting, the contractor needs the quotation first; afterwards, the execution list.
+  const blocks = openBlocks ?? [pendingAcceptance ? 'cotizacion' : 'ejecucion'];
 
   return (
     <ContractorLayout title={propertyName} subtitle={detail?.inspection?.property_id ?? undefined} backTo="/contratista">
@@ -206,26 +222,6 @@ export default function ContractorWorkOrderDetail() {
         </CardContent>
       </Card>
 
-      {detail && id && (
-        <Card><CardContent className="p-4">
-          <WorkOrderProposals workOrderId={id} inspectionId={detail.order.inspection_id} market={detail.inspection?.market ?? 'CL'}
-            mode="contractor" canPropose={['open', 'in_progress', 'rejected'].includes(detail.order.status)} />
-        </CardContent></Card>
-      )}
-
-      <Link to={`/contratista/orden/${id}/informe`}>
-        <Card className="active:scale-[0.99] transition-transform">
-          <CardContent className="p-4 flex items-center gap-3">
-            <ClipboardList className="h-4 w-4 text-primary shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Informe de hallazgos</p>
-              <p className="text-xs text-muted-foreground">Qué se detectó y qué trabajos se solicitan</p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-          </CardContent>
-        </Card>
-      </Link>
-
       {pendingAcceptance && (
         <Card>
           <CardContent className="p-4 space-y-3">
@@ -246,16 +242,48 @@ export default function ContractorWorkOrderDetail() {
         </Card>
       )}
 
-      {approvedTotal > 0 && (
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Monto aprobado (sin IVA)</span>
-            <span className="text-base font-semibold">{formatTotal(approvedTotal)}</span>
-          </CardContent>
-        </Card>
-      )}
+      <Card>
+        <CardContent className="px-4 py-1">
+          <Accordion type="multiple" value={blocks} onValueChange={setOpenBlocks} className="w-full">
+            <AccordionItem value="hallazgos">
+              <AccordionTrigger className="text-sm font-semibold">1. Informe de hallazgos</AccordionTrigger>
+              <AccordionContent>
+                {findings ? (
+                  <ContractorFindingsContent report={findings} showRepairs={false} />
+                ) : findingsFailed ? (
+                  <p className="text-sm text-muted-foreground">No pudimos cargar el informe de hallazgos.</p>
+                ) : (
+                  <Skeleton className="h-20 w-full rounded-lg" />
+                )}
+              </AccordionContent>
+            </AccordionItem>
 
-      <div className="space-y-2">
+            <AccordionItem value="cotizacion">
+              <AccordionTrigger className="text-sm font-semibold">2. Cotización aprobada</AccordionTrigger>
+              <AccordionContent>
+                {items.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Sin reparaciones cotizadas.</p>
+                ) : (
+                  <div className="divide-y">
+                    {items.map((item) => (
+                      <div key={item.id} className="py-2.5 space-y-1">
+                        <p className="text-sm font-medium leading-snug">{item.repair?.title_snapshot ?? 'Reparación'}</p>
+                        <ContractorLinePrice repair={item.repair} unit={item.repair?.unit} market={market} />
+                      </div>
+                    ))}
+                    <div className="flex items-center justify-between gap-3 pt-3 border-t-2 border-primary">
+                      <span className="text-sm font-semibold">Total sin IVA</span>
+                      <MoneyDisplay value={approvedTotal} market={market} className="text-lg font-bold text-primary" />
+                    </div>
+                  </div>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="ejecucion" className="border-b-0">
+              <AccordionTrigger className="text-sm font-semibold">3. Ejecución</AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-2">
         {items.map((item, idx) => {
           const area = item.repair?.section?.section_title ?? 'Otros';
           const prevArea = idx > 0 ? (items[idx - 1].repair?.section?.section_title ?? 'Otros') : null;
@@ -270,6 +298,7 @@ export default function ContractorWorkOrderDetail() {
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-sm font-medium leading-snug">{item.repair?.title_snapshot ?? 'Reparación'}</p>
+                  <ContractorLinePrice repair={item.repair} unit={item.repair?.unit} market={market} />
                   <div className="flex items-center gap-2 flex-wrap">
                     {item.quotation_paused && <span className="text-xs text-muted-foreground">Pausada · aprobación pendiente</span>}
                     {isWarranty && (
@@ -303,7 +332,19 @@ export default function ContractorWorkOrderDetail() {
             <div key={item.id}>{header}<Link to={`/contratista/orden/${id}/reparacion/${item.id}`}>{card}</Link></div>
           );
         })}
-      </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </CardContent>
+      </Card>
+
+      {detail && id && (
+        <Card><CardContent className="p-4">
+          <WorkOrderProposals workOrderId={id} inspectionId={detail.order.inspection_id} market={detail.inspection?.market ?? 'CL'}
+            mode="contractor" canPropose={['open', 'in_progress', 'rejected'].includes(detail.order.status)} />
+        </CardContent></Card>
+      )}
 
       {editable && (
         <div className="sticky bottom-20 space-y-2 rounded-xl bg-background/95 p-2 backdrop-blur-sm">

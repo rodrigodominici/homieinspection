@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Camera, Loader2, Save, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import ContractorLayout from './ContractorLayout';
+import ContractorLinePrice from './ContractorLinePrice';
 import SignedPhotoImg from '@/components/SignedPhotoImg';
 import { photoUploadErrorLabel, uploadInspectionPhotos } from '@/shared/lib/inspection-photos';
 import { useAuth } from '@/contexts/AuthContext';
@@ -32,6 +33,7 @@ export default function ContractorItemDetail() {
   const [item, setItem] = useState<WorkOrderItemDetail | null>(null);
   const [inspectionId, setInspectionId] = useState<string | null>(null);
   const [orderStatus, setOrderStatus] = useState<string | null>(null);
+  const [market, setMarket] = useState<string>('CL');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [accepting, setAccepting] = useState(false);
@@ -58,6 +60,7 @@ export default function ContractorItemDetail() {
       setItem(found);
       setInspectionId(detail.order.inspection_id);
       setOrderStatus(detail.order.status);
+      setMarket(detail.inspection?.market ?? 'CL');
       if (found && resetForm) {
         setStatus(found.status);
         setComment(found.comment ?? '');
@@ -213,9 +216,12 @@ export default function ContractorItemDetail() {
           {item?.repair?.description_snapshot && (
             <p className="text-muted-foreground">{item.repair.description_snapshot}</p>
           )}
-          <p className="text-xs text-muted-foreground">
-            Cantidad: {item?.repair?.quantity ?? '—'} {item?.repair?.unit ?? ''}
-          </p>
+          {item?.repair && (
+            <div className="rounded-lg border p-3 space-y-1">
+              <p className="text-xs text-muted-foreground">Cantidad y monto (sin IVA)</p>
+              <ContractorLinePrice repair={item.repair} unit={item.repair.unit} market={market} />
+            </div>
+          )}
           {item?.repair?.notes && <p className="text-xs text-muted-foreground">Nota: {item.repair.notes}</p>}
         </CardContent>
       </Card>
