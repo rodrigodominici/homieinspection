@@ -38,6 +38,11 @@ export function triggerFinalInspectorSync(inspectionId: string): Promise<SyncRes
   return invoke('hubspot-update-inspection', { inspection_id: inspectionId, action: 'final_inspector' });
 }
 
+/** Sends the assigned receptor and executive to HubSpot as soon as they are set (Chile captaciones). */
+export function triggerAssigneesSync(inspectionId: string): Promise<SyncResult> {
+  return invoke('hubspot-update-inspection', { inspection_id: inspectionId, action: 'assignees' });
+}
+
 /**
  * Manual retry of a previously failed outbound sync log row.
  * Admin-only on the server side. Returns the new log id on success.

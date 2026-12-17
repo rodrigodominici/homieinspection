@@ -497,6 +497,7 @@ var HELP_ARTICLES = [
         ["Captaci\xF3n", "receptor_operaciones", "ejecutivo_de_operacion"]
       ] },
       { kind: "list", items: [
+        "En captaciones de Chile, receptor y ejecutivo tambi\xE9n se env\xEDan apenas se asignan o se cambian (y al crearse la captaci\xF3n si ya llega con ellos), sin esperar la fecha de llaves ni el env\xEDo del informe.",
         "Si una persona no existe como usuario en HubSpot, ese campo no se env\xEDa.",
         "Las inspecciones de prueba no env\xEDan nada a HubSpot.",
         "Cada env\xEDo queda registrado en Integraciones \u2192 HubSpot \u2192 Registro de salida, con la respuesta de HubSpot y opci\xF3n de reintentar.",

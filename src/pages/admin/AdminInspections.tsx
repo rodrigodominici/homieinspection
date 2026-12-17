@@ -1,3 +1,4 @@
+import { triggerAssigneesSync } from '@/lib/hubspot-sync';
 import { useEffect, useState, useMemo } from 'react';
 import { applyDateFilter, useDateFilter } from '@/shared/lib/date-range-filter';
 import { DateRangeFilter } from '@/shared/ui/DateRangeFilter';
@@ -380,6 +381,7 @@ export default function AdminInspections() {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } else {
       toast({ title: 'Inspección asignada' });
+      if (target?.inspection_type === 'captacion' && normalizeMarket(target?.market) === 'CL') void triggerAssigneesSync(inspectionId);
       const inspectorName = inspectors.find(p => p.id === assignInspector)?.full_name ?? null;
       const executiveName = nextExecutive ? executives.find(p => p.id === nextExecutive)?.full_name ?? null : null;
       patchInspections((prev) =>

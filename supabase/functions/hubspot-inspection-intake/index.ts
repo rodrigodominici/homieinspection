@@ -9,6 +9,7 @@ import '../_shared/sandbox-guard.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { generateSections, normalizeIncomingPayload } from '../_shared/inspection-generator.ts';
 import { enrichCaptacionUnit } from '../_shared/hubspot-unit.ts';
+import { loadAssigneeProperties } from '../_shared/hubspot-assignees.ts';
 import { applySourceDefaults, upsertExternalReference, type IntakeSource } from '../_shared/intake-source.ts';
 import { authorizeIntake } from '../_shared/temporary-intake-auth.ts';
 
@@ -409,6 +410,11 @@ Deno.serve(async (req: Request) => {
           } catch (e) {
             console.error('[intake] form received date sync failed', e);
           }
+          try {
+            await syncClCaptacionAssignees(supabase, row.inspection_id as string, String(body.external_object_id));
+          } catch (e) {
+            console.error('[intake] assignees sync failed', e);
+          }
         }
         if (!row?.failure_reason && row?.inspection_id && source === 'hubspot') {
           try {
@@ -477,5 +483,36 @@ async function syncMxFormReceivedDate(supabase: any, inspectionId: string, dealI
     hubspot_object_id: numericId, request_payload: payload, response_status: res.status, response_body: parsed,
     status: res.ok ? 'success' : 'error', error_message: res.ok ? null : `hubspot_patch_failed_${res.status}`,
     event_time: insp.created_at,
+  });
+}
+
+// Captación CL: el receptor y el ejecutivo ya asignados al crearse viajan al negocio de Publicaciones.
+async function syncClCaptacionAssignees(supabase: any, inspectionId: string, dealId: string) {
+  const token = Deno.env.get('HUBSPOT_PRIVATE_APP_TOKEN');
+  if (!token) return;
+  const { data: insp } = await supabase.from('inspections')
+    .select('inspection_type, market, is_test, inspector_id, executive_id').eq('id', inspectionId).maybeSingle();
+  if (!insp || insp.is_test || insp.inspection_type !== 'captacion' || insp.market !== 'CL') return;
+  if (!insp.inspector_id && !insp.executive_id) return;
+  const numericId = dealId.replace(/\D/g, '');
+  if (!numericId) return;
+  const properties = await loadAssigneeProperties(supabase, token, insp);
+  const base = { inspection_id: inspectionId, action: 'assignees', hubspot_object_type_id: '0-3', hubspot_object_id: numericId, event_time: new Date().toISOString() };
+  if (Object.keys(properties).length === 0) {
+    await supabase.from('hubspot_sync_log').insert({ ...base, status: 'skipped', error_message: 'assignee_owner_not_found: receptor y ejecutivo sin usuario de HubSpot con ese correo' });
+    return;
+  }
+  const payload = { properties };
+  const res = await fetch(`https://api.hubapi.com/crm/v3/objects/deals/${numericId}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const text = await res.text();
+  let parsed: unknown = text;
+  try { parsed = text ? JSON.parse(text) : null; } catch { /* keep text */ }
+  await supabase.from('hubspot_sync_log').insert({
+    ...base, request_payload: payload, response_status: res.status, response_body: parsed,
+    status: res.ok ? 'success' : 'error', error_message: res.ok ? null : `hubspot_patch_failed_${res.status}`,
   });
 }

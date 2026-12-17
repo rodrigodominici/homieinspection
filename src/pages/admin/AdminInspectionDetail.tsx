@@ -25,7 +25,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Textarea } from '@/components/ui/textarea';
-import { triggerKeyCollectionSync, syncCheckoutIfApplicable } from '@/lib/hubspot-sync';
+import { triggerKeyCollectionSync, syncCheckoutIfApplicable, triggerAssigneesSync } from '@/lib/hubspot-sync';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -364,6 +364,7 @@ export default function AdminInspectionDetail() {
     } else {
       if (inspection.inspector_id !== (editInspector || null) || inspection.executive_id !== (editExecutive || null)) {
         await logAudit('assignment_change', null, null, `Inspector: ${editInspector || 'none'}, Executive: ${editExecutive || 'none'}`);
+        if (inspection.inspection_type === 'captacion' && String(inspection.market).toUpperCase().startsWith('CL')) void triggerAssigneesSync(inspection.id);
       }
       toast({ title: 'Inspección actualizada' });
       await fetchAll();

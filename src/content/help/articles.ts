@@ -92,7 +92,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
         ['Check-out', 'receptor', 'ejecutivo_de_operaciones'], ['Captación', 'receptor_operaciones', 'ejecutivo_de_operacion'],
       ] },
       { kind: 'list', items: [
+        'En captaciones de Chile, receptor y ejecutivo también se envían apenas se asignan o se cambian (y al crearse la captación si ya llega con ellos), sin esperar la fecha de llaves ni el envío del informe.',
         'Si una persona no existe como usuario en HubSpot, ese campo no se envía.',
+
         'Las inspecciones de prueba no envían nada a HubSpot.',
         'Cada envío queda registrado en Integraciones → HubSpot → Registro de salida, con la respuesta de HubSpot y opción de reintentar.',
         'Customer Success se sincroniza desde HubSpot hacia HI (vista comercial).',

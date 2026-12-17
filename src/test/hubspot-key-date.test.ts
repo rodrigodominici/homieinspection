@@ -51,3 +51,17 @@ describe('captación received date', () => {
     expect(resolveHubSpotProperty('checkout_received', 'check_out', 'CL')).toBe('fecha_de_recepcion_del_checkout');
   });
 });
+
+import { supportsAssigneesAction } from '../../supabase/functions/hubspot-update-inspection/property-map';
+describe('assignment notice to HubSpot', () => {
+  it('travels on its own only for Chilean captaciones, with no dated field', () => {
+    expect(supportsAssigneesAction('captacion', 'CL')).toBe(true);
+    expect(resolveHubSpotProperty('assignees', 'captacion', 'CL')).toBeNull();
+    expect(resolveAssigneeProperties('captacion', 'CL', { receptor: '1', executive: '2' }))
+      .toEqual({ receptor_operaciones: '1', ejecutivo_de_operacion: '2' });
+  });
+  it('is not sent for check-outs or Mexico', () => {
+    expect(supportsAssigneesAction('check_out', 'CL')).toBe(false);
+    expect(supportsAssigneesAction('captacion', 'MX')).toBe(false);
+  });
+});

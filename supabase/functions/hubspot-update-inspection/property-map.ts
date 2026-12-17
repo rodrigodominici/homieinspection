@@ -1,4 +1,11 @@
-export type HubSpotAction = 'key_collection_date' | 'checkout_received' | 'checkin_completed' | 'final_inspector';
+export { resolveAssigneeProperties } from '../_shared/hubspot-assignees.ts';
+
+export type HubSpotAction = 'key_collection_date' | 'checkout_received' | 'checkin_completed' | 'final_inspector' | 'assignees';
+
+/** `assignees` writes only the receptor/executive owner fields; today only Chilean captaciones use it. */
+export function supportsAssigneesAction(inspectionType: string, market: string): boolean {
+  return inspectionType === 'captacion' && market === 'CL';
+}
 
 const defaultProperties = {
   key_collection_date: 'fecha_de_recoleccion_de_llaves',
@@ -20,6 +27,7 @@ export function resolveObjectKind(inspectionType: string, market: string): HubSp
 
 /** Returns null when the market has no HubSpot field defined for the action yet. */
 export function resolveHubSpotProperty(action: HubSpotAction, inspectionType: string, market: string): string | null {
+  if (action === 'assignees') return null; // owner fields only, no dated property
   if (action === 'final_inspector' && !(inspectionType === 'check_out' && market === 'CL')) return null;
   if (inspectionType === 'check_out' && market === 'MX') {
     if (action === 'key_collection_date') return 'fecha_de_devolucion_de_llaves';
@@ -35,26 +43,4 @@ export function resolveHubSpotProperty(action: HubSpotAction, inspectionType: st
     if (market === 'MX') return 'fecha_de_visita_tecnica';
   }
   return defaultProperties[action];
-}
-/**
- * Owner properties sent alongside Chilean check-out updates so HubSpot shows who
- * received and who executes operations. Only resolved HubSpot owner IDs are sent.
- */
-export function resolveAssigneeProperties(
-  inspectionType: string,
-  market: string,
-  owners: { receptor?: string | null; executive?: string | null },
-): Record<string, string> {
-  if (market !== 'CL') return {};
-  // Captaciones CL live on Publicaciones deals, whose owner fields differ from lease contracts.
-  const fields = inspectionType === 'captacion'
-    ? { receptor: 'receptor_operaciones', executive: 'ejecutivo_de_operacion' }
-    : inspectionType === 'check_out'
-      ? { receptor: 'receptor', executive: 'ejecutivo_de_operaciones' }
-      : null;
-  if (!fields) return {};
-  const out: Record<string, string> = {};
-  if (owners.receptor) out[fields.receptor] = owners.receptor;
-  if (owners.executive) out[fields.executive] = owners.executive;
-  return out;
 }
