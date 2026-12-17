@@ -21,6 +21,11 @@ export function contractorLinePrice(repair: ContractorPriceSource): ContractorLi
   return { kind: 'priced', quantity, unitPrice, subtotal: unitPrice * quantity };
 }
 
+/** Mexican contractor amounts keep their cents; Chilean pesos have none. */
+export function contractorMoneyDecimals(market: string | null | undefined): number {
+  return market === 'MX' ? 2 : 0;
+}
+
 /** Lines pending quotation or without a contractor cost never add to the total. */
 export function contractorOrderTotal(repairs: ContractorPriceSource[]): number {
   return repairs.reduce((sum, r) => {

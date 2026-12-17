@@ -18,7 +18,7 @@ import ContractorLinePrice from './ContractorLinePrice';
 import ContractorFindingsContent, { withoutContactFields } from './ContractorFindingsContent';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { MoneyDisplay } from '@/shared/ui/MoneyDisplay';
-import { contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
+import { contractorMoneyDecimals, contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
 import WorkOrderProposals from '@/components/work-orders/WorkOrderProposals';
 import SignaturePad from '@/components/SignaturePad';
 import {
@@ -273,7 +273,7 @@ export default function ContractorWorkOrderDetail() {
                     ))}
                     <div className="flex items-center justify-between gap-3 pt-3 border-t-2 border-primary">
                       <span className="text-sm font-semibold">Total sin IVA</span>
-                      <MoneyDisplay value={approvedTotal} market={market} className="text-lg font-bold text-primary" />
+                      <MoneyDisplay value={approvedTotal} market={market} maxFractionDigits={contractorMoneyDecimals(market)} className="text-lg font-bold text-primary" />
                     </div>
                   </div>
                 )}

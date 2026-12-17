@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { contractorLinePrice, contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
+import { contractorLinePrice, contractorMoneyDecimals, contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
 
 describe('contractor work-order pricing', () => {
   it('line subtotal is quantity times the contractor cost', () => {
@@ -23,6 +23,12 @@ describe('contractor work-order pricing', () => {
       { quantity: 2, contractor_unit_price: 9000, is_pending_quote: true },
       { quantity: 5, contractor_unit_price: null },
     ])).toBe(148000);
+  });
+
+  it('Mexican amounts keep cents, Chilean ones do not', () => {
+    expect(contractorMoneyDecimals('MX')).toBe(2);
+    expect(contractorMoneyDecimals('CL')).toBe(0);
+    expect(contractorLinePrice({ quantity: 3, contractor_unit_price: 45.5 })).toMatchObject({ subtotal: 136.5 });
   });
 
   it('the owner price is never used', () => {
