@@ -32,6 +32,7 @@ export async function listPropertyInspections(): Promise<Inspection[]> {
   const { data, error } = await supabase
     .from('inspections')
     .select(INSPECTION_LIST_COLUMNS)
+    .neq('status', 'archived')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as unknown as Inspection[];
@@ -85,6 +86,7 @@ export async function listInspectionsByProperty(propertyId: string): Promise<Ins
   const { data, error } = await supabase
     .from('inspections')
     .select(INSPECTION_LIST_COLUMNS)
+    .neq('status', 'archived')
     .eq('property_id', propertyId);
   if (error) throw error;
   const list = (data ?? []) as unknown as Inspection[];

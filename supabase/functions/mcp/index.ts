@@ -81,7 +81,7 @@ var list_inspections_default = defineTool({
     if (!include_test) req = req.eq("is_test", false);
     if (market) req = req.eq("market", market);
     if (inspection_type) req = req.eq("inspection_type", inspection_type);
-    if (status) req = req.eq("status", status);
+    req = status ? req.eq("status", status) : req.neq("status", "archived");
     if (query) {
       const safe = query.replace(/[,%()]/g, " ").trim();
       if (safe) {

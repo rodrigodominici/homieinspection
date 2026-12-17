@@ -6,12 +6,6 @@
 /** Statuses where a contract end date change still updates the check-out. */
 export const UPDATABLE_STATUSES = ['pending', 'pending_assignment', 'scheduled', 'in_progress', 'assigned'] as const;
 
-/** Check-outs that have not started: a cleared date archives them instead of flagging. */
-export const NOT_STARTED_STATUSES = ['pending', 'pending_assignment', 'assigned'] as const;
-
-export const FTR_ARCHIVE_SOURCE = 'hubspot_ftr_cleared';
-export const FTR_ARCHIVE_REASON = 'Arrendatario desistió: FTR eliminada en HubSpot';
-
 export function isUpdatableStatus(status: string | null | undefined): boolean {
   return !!status && (UPDATABLE_STATUSES as readonly string[]).includes(status);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contractReferenceCandidates, isUpdatableStatus, parseSyncBody, NOT_STARTED_STATUSES } from '../../supabase/functions/_shared/checkout-ftr';
+import { contractReferenceCandidates, isUpdatableStatus, parseSyncBody } from '../../supabase/functions/_shared/checkout-ftr';
 import { ftrNoticeOpen, ftrNoticeActive } from '@/lib/checkout-ftr-notice';
 import { stageOf } from '@/lib/inspection-buckets';
 import type { Inspection } from '@/lib/types';
@@ -28,9 +28,6 @@ describe('HubSpot contract end date sync for Chilean check-outs', () => {
     expect(isUpdatableStatus('assigned')).toBe(true);
     expect(isUpdatableStatus('in_progress')).toBe(true);
     for (const s of ['submitted', 'in_review', 'needs_changes', 'approved', 'published', 'sent', 'archived']) expect(isUpdatableStatus(s)).toBe(false);
-  });
-  it('only check-outs that have not started are archived', () => {
-    expect([...NOT_STARTED_STATUSES].sort()).toEqual(['assigned', 'pending', 'pending_assignment']);
   });
   it('the admin notice stays visible until reviewed and never shows on archived check-outs', () => {
     expect(ftrNoticeOpen({ status: 'published', ftr_cleared_at: '2026-12-17T10:00:00Z', ftr_cleared_reviewed_at: null })).toBe(true);

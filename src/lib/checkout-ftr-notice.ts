@@ -16,7 +16,3 @@ export function ftrNoticeOpen(insp: FtrFields): boolean {
 export function ftrNoticeActive(insp: FtrFields): boolean {
   return !!insp.ftr_cleared_at && insp.status !== 'archived';
 }
-
-export function isArchivedByFtr(insp: FtrFields): boolean {
-  return insp.status === 'archived' && insp.archived_source === 'hubspot_ftr_cleared';
-}
