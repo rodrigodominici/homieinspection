@@ -1,3 +1,4 @@
+import type { KeyMovementPayload } from '@/shared/lib/key-movement';
 import { supabase } from '@/integrations/supabase/client';
 import type {
   InspectionPhoto,
@@ -269,6 +270,22 @@ export async function submitWorkOrder(
     p_keys_status: keys.keys_status,
     p_keys_lock_number: keys.keys_lock_number ?? null,
     p_keys_lock_code: keys.keys_lock_code ?? null,
+  });
+  if (error) throw error;
+}
+
+/** Envío a revisión en Chile: las llaves se guardan como un movimiento del historial. */
+export async function submitWorkOrderWithKeys(
+  workOrderId: string,
+  signerName: string,
+  signatureData: string | null,
+  keys: KeyMovementPayload,
+): Promise<void> {
+  const { error } = await supabase.rpc('submit_work_order_with_keys', {
+    p_work_order_id: workOrderId,
+    p_signer_name: signerName,
+    p_signature_data: signatureData,
+    p_keys: keys as never,
   });
   if (error) throw error;
 }

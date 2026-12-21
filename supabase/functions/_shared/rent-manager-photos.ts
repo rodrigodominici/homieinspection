@@ -10,6 +10,14 @@ export async function preparePhotoPayload(
   const photos = row.event_type === 'inspection.final_photos_ready'
     ? await currentFinalPhotos(row.inspection_id)
     : row.photo_objects ?? [];
+  // Llaves: una sola foto de evidencia, en `foto_url` (no reemplaza galerías).
+  if (row.event_type === 'inspection.keys_updated') {
+    if (photos.length > 0) {
+      if (photos[0].bucket !== 'inspection-photos') throw new Error('invalid_photo_bucket');
+      payload.data.foto_url = await sign(photos[0]);
+    }
+    return payload;
+  }
   if (row.event_type === 'inspection.final_photos_ready' || photos.length > 0) {
     payload.data.fotos = [];
     for (const photo of photos) {

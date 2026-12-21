@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { notifyMarketingPhotos, notifyMarketingSection } from '@/lib/marketing-photo-notify';
 import { compressImage, PhotoUploadError } from '@/shared/lib/inspection-photos';
+import type { KeyMovementPayload } from '@/shared/lib/key-movement';
 
 /**
  * Offline outbox for the inspector flow. Row updates and photos that can't
@@ -31,7 +32,9 @@ export type PhotoOp = {
 };
 
 export type VisitAvailabilityOp = { id: string; kind: 'visit_availability'; inspectionId: string; choice: 'inmediata' | 'en_5_dias'; visitDate: string; createdAt: number };
-export type QueueOp = UpdateOp | PhotoOp | VisitAvailabilityOp;
+/** Movimiento de llaves de la recepción; `id` es también la clave de idempotencia en el servidor. */
+export type KeyMovementOp = { id: string; kind: 'key_movement'; inspectionId: string; payload: KeyMovementPayload; blob: Blob | null; createdAt: number };
+export type QueueOp = UpdateOp | PhotoOp | VisitAvailabilityOp | KeyMovementOp;
 
 const DB = 'homie-offline';
 const STORE = 'outbox';
@@ -190,7 +193,31 @@ export async function saveOrQueueVisitAvailability(inspectionId: string, choice:
   return 'queued';
 }
 
+async function sendKeyMovement(op: Pick<KeyMovementOp, 'id' | 'inspectionId' | 'payload' | 'blob'>, ms: number) {
+  const payload = { ...op.payload };
+  if (op.blob) {
+    const path = `inspections/${op.inspectionId}/keys/${op.id}.jpg`;
+    const up = await withTimeout(supabase.storage.from('inspection-photos').upload(path, op.blob, { contentType: 'image/jpeg', upsert: true }), 60000);
+    if (up.error) throw up.error;
+    payload.foto_path = path;
+  }
+  const { error } = await withTimeout(supabase.rpc('record_key_movement', { p_inspection_id: op.inspectionId, p_origin: 'recepcion', p_data: payload as never, p_client_id: op.id }), ms);
+  if (error) throw error;
+}
+
+/** Guarda dónde quedan las llaves en la recepción; sin señal queda en el teléfono y se envía después. */
+export async function saveOrQueueKeyMovement(inspectionId: string, payload: KeyMovementPayload, blob: Blob | null): Promise<'saved' | 'queued'> {
+  const op: KeyMovementOp = { id: crypto.randomUUID(), kind: 'key_movement', inspectionId, payload, blob, createdAt: Date.now() };
+  if (navigator.onLine) {
+    try { await sendKeyMovement(op, 8000); return 'saved'; }
+    catch (error) { if (!isNetworkError(error)) throw error; }
+  }
+  await put(op);
+  return 'queued';
+}
+
 async function runOp(op: QueueOp) {
+  if (op.kind === 'key_movement') { await sendKeyMovement(op, 15000); return; }
   if (op.kind === 'visit_availability') {
     const { error } = await withTimeout(supabase.rpc('rm_save_visit_availability', { p_id: op.inspectionId, p_choice: op.choice, p_visit_date: op.visitDate }), 15000);
     if (error) throw error;

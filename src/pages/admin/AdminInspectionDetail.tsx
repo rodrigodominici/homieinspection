@@ -1,3 +1,4 @@
+import { KeyMovementsCard } from '@/components/keys/KeyMovementsCard';
 import { CheckoutFtrNotice } from '@/components/admin/CheckoutFtrNotice';
 import { purgeInspections } from '@/lib/purge-inspections';
 import { quotedAmount, contractorAmount, repairUpdate } from '@/lib/repair-pricing';
@@ -829,6 +830,7 @@ export default function AdminInspectionDetail() {
         <HubSpotDealLink inspectionId={inspection.id} />
         <RentManagerVisitControls inspectionId={inspection.id} mode="executive" />
         {(inspection as any).is_test && <RentManagerTestPanel inspectionId={inspection.id} />}
+        {inspection.market === 'CL' && <KeyMovementsCard inspectionId={inspection.id} action="administrador" className="border-0 ring-1 ring-border shadow-sm" />}
         <ParkingStorageEditor
           inspectionId={inspection.id}
           snapshot={getEffectiveSnapshot(inspection) as Record<string, unknown>}

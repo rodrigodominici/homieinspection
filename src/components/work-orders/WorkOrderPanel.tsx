@@ -1,3 +1,4 @@
+import { KeyMovementsCard } from '@/components/keys/KeyMovementsCard';
 import { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -383,10 +384,11 @@ export default function WorkOrderPanel({
                     </div>
                   ))}
 
+                  {market === 'CL' && <KeyMovementsCard inspectionId={inspectionId} className="shadow-none" />}
                   {detail.order.keys_status && (
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
                       <KeyRound className="h-3 w-3" /> Llaves: {keysStatusLabel(detail.order.keys_status)}
-                      {detail.order.keys_status === 'candado'
+                      {detail.order.keys_status === 'candado' && (detail.order.keys_lock_number || detail.order.keys_lock_code)
                         ? ` · candado ${detail.order.keys_lock_number ?? '—'} / clave ${detail.order.keys_lock_code ?? '—'}`
                         : ''}
                     </p>

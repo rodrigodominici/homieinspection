@@ -1,3 +1,4 @@
+import { KeyMovementsCard } from '@/components/keys/KeyMovementsCard';
 import { whatsappPropertyLabel } from '@/lib/whatsapp-property-label';
 import { readSnapshot, refreshSnapshot, isOffline } from '@/shared/lib/inspection-snapshot';
 import { preloadInspectorScreens, isAppShellReady } from '@/lib/offline-readiness';
@@ -58,6 +59,7 @@ export default function InspectorInspectionDetail() {
   const [inspection, setInspection] = useState<Inspection | null>(null);
   const [sections, setSections] = useState<InspectionSection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [keysRecorded, setKeysRecorded] = useState(false);
   const [showSignature, setShowSignature] = useState(false);
   const [signatureResolved, setSignatureResolved] = useState(false);
   const [signatureRecord, setSignatureRecord] = useState<{
@@ -185,6 +187,9 @@ export default function InspectorInspectionDetail() {
   const allCompleted = progress.completed === progress.total && progress.total > 0;
   const readOnly = isInspectorReadOnly(inspection.status);
   const canSubmit = !readOnly && allCompleted && ['assigned', 'in_progress'].includes(inspection.status);
+  // Captaciones de Chile: antes de enviar hay que registrar dónde quedan las llaves.
+  const keysRequired = inspection.market === 'CL' && inspection.inspection_type === 'captacion';
+  const keysMissing = keysRequired && !keysRecorded;
 
   // Skip introduction and property_data sections (shown as briefing card / intro)
   const workSections = sections.filter(s =>
@@ -749,6 +754,15 @@ export default function InspectorInspectionDetail() {
           </Card>
         )}
 
+        {keysRequired && (
+          <KeyMovementsCard
+            inspectionId={inspection.id}
+            action={readOnly ? undefined : 'recepcion'}
+            onReceptionRecorded={setKeysRecorded}
+            className="border-0 shadow-sm rounded-3xl bg-card ring-1 ring-border"
+          />
+        )}
+
         {/* Persistent Signature card — visible at all times once signature exists */}
         {signatureResolved && signatureRecord && (
           <Card className="border-0 shadow-sm rounded-3xl bg-card ring-1 ring-border">
@@ -879,6 +893,10 @@ export default function InspectorInspectionDetail() {
         ) : allCompleted && canSubmit && signatureResolved && (offline.total > 0 || !offline.online) ? (
           <Button disabled className="w-full h-12 rounded-xl text-body" size="lg">
             {offline.online ? 'Subiendo cambios pendientes…' : 'Sin conexión — envía cuando vuelva la señal'}
+          </Button>
+        ) : allCompleted && canSubmit && signatureResolved && keysMissing ? (
+          <Button disabled className="w-full h-12 rounded-xl text-body" size="lg">
+            Registrá dónde quedan las llaves para enviar
           </Button>
         ) : allCompleted && canSubmit && signatureResolved ? (
           <AlertDialog>

@@ -953,6 +953,91 @@ export type Database = {
           },
         ]
       }
+      inspection_key_movements: {
+        Row: {
+          accesses: string[]
+          client_id: string | null
+          created_at: string
+          created_by: string | null
+          created_by_email: string | null
+          created_by_name: string | null
+          created_by_role: string | null
+          detail: string | null
+          holder_name: string | null
+          holder_role: string | null
+          id: string
+          inspection_id: string
+          key_sets: number | null
+          location: string
+          lock_code: string | null
+          lock_place: string | null
+          origin: string
+          photo_path: string | null
+          return_date: string | null
+          work_order_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accesses?: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_email?: string | null
+          created_by_name?: string | null
+          created_by_role?: string | null
+          detail?: string | null
+          holder_name?: string | null
+          holder_role?: string | null
+          id?: string
+          inspection_id: string
+          key_sets?: number | null
+          location: string
+          lock_code?: string | null
+          lock_place?: string | null
+          origin: string
+          photo_path?: string | null
+          return_date?: string | null
+          work_order_id?: string | null
+        }
+        Update: {
+          accesses?: string[]
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_email?: string | null
+          created_by_name?: string | null
+          created_by_role?: string | null
+          detail?: string | null
+          holder_name?: string | null
+          holder_role?: string | null
+          id?: string
+          inspection_id?: string
+          key_sets?: number | null
+          location?: string
+          lock_code?: string | null
+          lock_place?: string | null
+          origin?: string
+          photo_path?: string | null
+          return_date?: string | null
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inspection_key_movements_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "inspections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inspection_key_movements_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "inspection_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inspection_owner_feedback: {
         Row: {
           comment: string | null
@@ -3349,6 +3434,10 @@ export type Database = {
         Args: { p_inspection_id: string }
         Returns: undefined
       }
+      can_read_key_movements: {
+        Args: { p_inspection_id: string }
+        Returns: boolean
+      }
       claim_marketing_photo_notification: {
         Args: { p_inspection_id: string }
         Returns: boolean
@@ -3562,6 +3651,20 @@ export type Database = {
         Args: { _inspection_id: string }
         Returns: boolean
       }
+      key_movement_error: {
+        Args: { p: Json; p_today: string }
+        Returns: string
+      }
+      key_movement_insert: {
+        Args: {
+          p_client_id?: string
+          p_data: Json
+          p_inspection_id: string
+          p_origin: string
+          p_work_order_id?: string
+        }
+        Returns: string
+      }
       my_final_check_assignments: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -3601,6 +3704,15 @@ export type Database = {
             }
             Returns: Json
           }
+      record_key_movement: {
+        Args: {
+          p_client_id?: string
+          p_data: Json
+          p_inspection_id: string
+          p_origin: string
+        }
+        Returns: string
+      }
       repair_item_ready_for_work: {
         Args: { p_repair_item_id: string }
         Returns: boolean
@@ -3802,6 +3914,15 @@ export type Database = {
           p_keys_lock_code?: string
           p_keys_lock_number?: string
           p_keys_status?: string
+          p_signature_data: string
+          p_signer_name: string
+          p_work_order_id: string
+        }
+        Returns: Json
+      }
+      submit_work_order_with_keys: {
+        Args: {
+          p_keys: Json
           p_signature_data: string
           p_signer_name: string
           p_work_order_id: string

@@ -15,7 +15,7 @@ const STEPS: { key: string; label: string; events: string[]; date?: boolean; pho
   { key: 'visit', label: 'b. Agendar visita', events: [], date: true },
   { key: 'reschedule', label: 'b. Reprogramar visita (crea una inspección nueva)', events: ['inspection.rescheduled'], date: true },
   { key: 'keys_schedule', label: 'c. Coordinar llaves', events: ['inspection.keys_collection_scheduled'], date: true },
-  { key: 'keys_status', label: 'c. Actualizar estado de llaves', events: ['inspection.keys_updated'] },
+  { key: 'keys_status', label: 'c. Registrar movimiento de llaves', events: ['inspection.keys_updated'] },
   { key: 'commercial', label: 'd. Fotos comerciales y disponibilidad (10 de muestra)', events: ['inspection.commercial_photos_ready'], photos: 'marketing' },
   { key: 'submit', label: 'f. Inspección enviada', events: ['inspection.submitted'] },
   { key: 'publish', label: 'f. Reporte publicado', events: ['inspection.report_published'] },

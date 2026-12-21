@@ -75,7 +75,7 @@ describe.skipIf(!local)('Rent Manager isolated database rules',()=>{
   });
   it('maps approved work and administration keys exactly',async()=>{
     await api('inspection_work_orders','POST',{inspection_id:id,contractor_id:'c0000000-0000-4000-8000-000000000003',status:'approved',keys_status:'administracion',keys_lock_number:'17'});
-    expect((await rows()).find((r:any)=>r.event_type==='inspection.work_order_updated')?.payload.data).toMatchObject({estado:'terminada',keys_location:'administracion_edificio',lockbox_number:'17'});
+    expect((await rows()).find((r:any)=>r.event_type==='inspection.work_order_updated')?.payload.data).toEqual({estado:'terminada',contratista:expect.any(String)});
   });
   it('leaves events untouched when real dispatch has no destination',async()=>{
     await enqueue(); const before=await rows();

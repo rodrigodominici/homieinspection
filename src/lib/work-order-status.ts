@@ -10,7 +10,12 @@ export type KeysStatus =
   | 'responsable_autorizado'
   | 'propietario'
   | 'proveedor'
-  | 'candado';
+  | 'candado'
+  // Valores del registro de llaves de Chile (ver shared/lib/key-movement.ts).
+  | 'conserjeria'
+  | 'oficina_homie'
+  | 'persona'
+  | 'otro';
 export type WorkOrderItemStatus = 'pending' | 'in_progress' | 'done' | 'not_done';
 
 export const WORK_STATUS_LABELS: Record<WorkStatus, string> = {
@@ -35,12 +40,19 @@ export const KEYS_STATUS_LABELS: Record<KeysStatus, string> = {
   responsable_autorizado: 'Responsable autorizado',
   propietario: 'Propietario',
   proveedor: 'Proveedor',
-  candado: 'Candado en la puerta',
+  candado: 'Candado',
+  conserjeria: 'Conserjería',
+  oficina_homie: 'Oficina Homie',
+  persona: 'En manos de una persona',
+  otro: 'Otro',
 };
 
-export const KEYS_STATUS_OPTIONS: { value: KeysStatus; label: string }[] = (
-  Object.keys(KEYS_STATUS_LABELS) as KeysStatus[]
-).map((value) => ({ value, label: KEYS_STATUS_LABELS[value] }));
+/** Opciones del formulario anterior, que sigue vigente fuera de Chile. */
+const LEGACY_KEYS: KeysStatus[] = ['homie', 'administracion', 'responsable_autorizado', 'propietario', 'proveedor', 'candado'];
+export const KEYS_STATUS_OPTIONS: { value: KeysStatus; label: string }[] = LEGACY_KEYS.map((value) => ({
+  value,
+  label: value === 'candado' ? 'Candado en la puerta' : KEYS_STATUS_LABELS[value],
+}));
 
 export function keysStatusLabel(v: string | null | undefined): string {
   if (!v) return 'Sin registrar';

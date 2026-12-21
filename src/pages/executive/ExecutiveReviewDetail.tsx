@@ -1,3 +1,4 @@
+import { KeyMovementsCard } from '@/components/keys/KeyMovementsCard';
 import { quotedAmount, contractorAmount } from '@/lib/repair-pricing';
 import ExecutiveLayout from '@/components/ExecutiveLayout';
 import { RentManagerVisitControls } from '@/components/inspection/RentManagerVisitControls';
@@ -442,6 +443,7 @@ export default function ExecutiveReviewDetail() {
         <PropertyContextBar inspection={inspection} signatureRecord={signatureRecord} />
       )}
       <div className="px-4 lg:px-6"><RentManagerVisitControls inspectionId={inspection.id} mode="executive" /></div>
+      {inspection.market === 'CL' && <div className="px-4 lg:px-6 pt-3"><KeyMovementsCard inspectionId={inspection.id} /></div>}
 
       {inspection.status === 'submitted' && (
         <SubmittedBanner submitting={submitting} onStartReview={actions.handleStartReview} />

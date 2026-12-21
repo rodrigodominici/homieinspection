@@ -21,11 +21,16 @@ import { MoneyDisplay } from '@/shared/ui/MoneyDisplay';
 import { contractorMoneyDecimals, contractorOrderTotal } from '@/modules/work-orders/contractor-pricing';
 import WorkOrderProposals from '@/components/work-orders/WorkOrderProposals';
 import SignaturePad from '@/components/SignaturePad';
+import { KeyLocationForm } from '@/components/keys/KeyLocationForm';
+import { KeyMovementsCard } from '@/components/keys/KeyMovementsCard';
+import { EMPTY_KEY_MOVEMENT_FORM, buildKeyMovementPayload, isKeyMovementValid, type KeyMovementForm } from '@/shared/lib/key-movement';
+import { keyMovementErrorMessage, prepareKeyPhoto, uploadKeyPhoto } from '@/modules/keys/api';
 import {
   fetchWorkOrderDetail,
   acceptWorkOrder,
   rejectWorkOrderByContractor,
   submitWorkOrder,
+  submitWorkOrderWithKeys,
   itemNeedsWarrantyPhotos,
   fetchContractorFindingsReport,
   type FindingsReport,
@@ -56,6 +61,8 @@ export default function ContractorWorkOrderDetail() {
   const [lockNumber, setLockNumber] = useState('');
   const [lockCode, setLockCode] = useState('');
   const [signing, setSigning] = useState(false);
+  const [keysForm, setKeysForm] = useState<KeyMovementForm>(EMPTY_KEY_MOVEMENT_FORM);
+  const [keysPhoto, setKeysPhoto] = useState<File | null>(null);
   const [findings, setFindings] = useState<FindingsReport | null>(null);
   const [findingsFailed, setFindingsFailed] = useState(false);
   const [openBlocks, setOpenBlocks] = useState<string[] | null>(null);
@@ -129,14 +136,22 @@ export default function ContractorWorkOrderDetail() {
     }
   };
 
-  const keysValid =
-    !!keysStatus && (keysStatus !== 'candado' || (lockNumber.trim() !== '' && lockCode.trim() !== ''));
+  // Chile usa el registro único de llaves; el resto conserva el formulario anterior.
+  const chileKeys = (detail?.inspection?.market ?? 'CL') === 'CL';
+  const keysValid = chileKeys
+    ? isKeyMovementValid(keysForm)
+    : !!keysStatus && (keysStatus !== 'candado' || (lockNumber.trim() !== '' && lockCode.trim() !== ''));
 
   const handleSubmit = async (signerName: string, signatureData: string | null) => {
-    if (!id) return;
+    if (!id || !detail) return;
     setBusy(true);
     try {
-      await submitWorkOrder(id, signerName, signatureData, {
+      if (chileKeys) {
+        const payload = buildKeyMovementPayload(keysForm);
+        const blob = await prepareKeyPhoto(keysPhoto);
+        if (blob) payload.foto_path = await uploadKeyPhoto(detail.order.inspection_id, crypto.randomUUID(), blob);
+        await submitWorkOrderWithKeys(id, signerName, signatureData, payload);
+      } else await submitWorkOrder(id, signerName, signatureData, {
         keys_status: keysStatus,
         keys_lock_number: keysStatus === 'candado' ? lockNumber.trim() : null,
         keys_lock_code: keysStatus === 'candado' ? lockCode.trim() : null,
@@ -146,7 +161,8 @@ export default function ContractorWorkOrderDetail() {
       setClosing(false);
       navigate('/contratista');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'No pudimos enviar el trabajo');
+      const raw = e instanceof Error ? e.message : '';
+      toast.error(chileKeys && !raw.includes('items_pending') ? keyMovementErrorMessage(e) : raw || 'No pudimos enviar el trabajo');
     } finally {
       setBusy(false);
     }
@@ -211,7 +227,7 @@ export default function ContractorWorkOrderDetail() {
               <span className="font-medium">Mensaje de Homie: </span>{detail.order.contractor_message}
             </div>
           )}
-          {detail?.order.keys_status && (
+          {detail?.order.keys_status && !chileKeys && (
             <p className="text-xs text-muted-foreground flex items-center gap-1">
               <KeyRound className="h-3 w-3" /> Llaves: {keysStatusLabel(detail.order.keys_status)}
               {detail.order.keys_status === 'candado' && detail.order.keys_lock_number
@@ -221,6 +237,8 @@ export default function ContractorWorkOrderDetail() {
           )}
         </CardContent>
       </Card>
+
+      {chileKeys && detail && <KeyMovementsCard inspectionId={detail.order.inspection_id} />}
 
       {pendingAcceptance && (
         <Card>
@@ -430,6 +448,9 @@ export default function ContractorWorkOrderDetail() {
             />
           ) : (
             <div className="space-y-3">
+              {chileKeys ? (
+                <KeyLocationForm value={keysForm} onChange={setKeysForm} photo={keysPhoto} onPhotoChange={setKeysPhoto} idPrefix="wo-keys" />
+              ) : (<>
               <div className="space-y-1.5">
                 <Label className="text-sm">¿Con quién quedaron las llaves?</Label>
                 <Select value={keysStatus} onValueChange={setKeysStatus}>
@@ -453,6 +474,7 @@ export default function ContractorWorkOrderDetail() {
                   </div>
                 </>
               )}
+              </>)}
               <Button className="w-full h-11" disabled={!keysValid} onClick={() => setSigning(true)}>
                 Continuar a la firma
               </Button>
