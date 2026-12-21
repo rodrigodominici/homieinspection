@@ -31,5 +31,5 @@
 - CL HubSpot updates send receptor/executive owner IDs by profile email (check-out and captación use different fields, see property-map.ts); unresolved omitted. Why: no double entry, no wrong owners.
 - HubSpot refs: captación (or hs_deal_ id) → deal 0-3; MX check-out → Finalizaciones ticket 0-5 (hs_ticket_), skipped as sin_ticket_vinculado when missing; others → lease_contract. Why: wrong object types 404.
 - Customer Success: customer-success-sync resolves HubSpot labels at runtime.
-- Key handover (CL) is an append-only movement ledger written only through validating RPCs that also enqueue the Rent Manager keys event; the form, client validation and payload shape live in one shared module mirrored by the SQL validator, lock codes are read only through the ledger's RLS, and non-CL work orders keep the legacy fields. Why: one rule set for reception, work-order closing and admin correction without leaking codes or rewriting history.
+- CL key handover: append-only ledger written only via validating RPCs that enqueue the RM keys event; one shared form/validation module mirrored in SQL; lock codes read only via ledger RLS. Why: one rule set, no leaks, no rewritten history.
 - RM correction: admin only. Why: block executive edits.
