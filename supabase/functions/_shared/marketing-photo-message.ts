@@ -1,5 +1,5 @@
 export function marketingPhotosReady(type: string, sectionStatus: string, count: number): boolean {
-  return type === 'captacion' && sectionStatus === 'completed' && count >= 10;
+  return type === 'captacion' && ['completed', 'reviewed'].includes(sectionStatus) && count >= 10;
 }
 
 export function marketingPhotoMessage(receptor: string, property: string, count: number, link: string) {
